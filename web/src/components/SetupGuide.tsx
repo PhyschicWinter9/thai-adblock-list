@@ -19,7 +19,7 @@ export default function SetupGuide() {
       <p className="section-intro">{t('setup.intro')}</p>
       <div className="mt-8 grid gap-x-20 gap-y-12 lg:grid-cols-2">
         {Object.entries(GROUPS).map(([group, guides]) => (
-          <div key={group} className="lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-y-4">
+          <div key={group} id={`setup-${group}`} className="scroll-mt-6 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-y-4">
             <div>
               <h3 className="text-xl">{t(`setup.${group}`)}</h3>
               <p className="mt-1 leading-relaxed">{t(`setup.${group}Intro`)}</p>

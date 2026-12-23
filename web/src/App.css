@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Laptops: the Subscribe buttons should be visible without scrolling */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 57.5rem));
 
 @theme {
   --font-sans: "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;

@@ -22,11 +22,13 @@
   },
   "subscribe": {
     "title": "Subscribe to a filter list",
-    "intro": "Choose the list made for your ad blocker. Subscribe opens it and asks you to confirm, then the list updates by itself."
+    "intro": "Pick your ad blocker, press Subscribe and confirm. Updates are automatic.",
+    "phone": "On a phone, Subscribe may not open anything.",
+    "phoneLink": "See the steps for AdGuard apps"
   },
   "card": {
     "about": {
-      "ublock": "Browser extension for Firefox. Gets every rule. In Chrome, use Adblock Plus or AdGuard instead.",
+      "ublock": "For Firefox. Gets every rule. In Chrome, use Adblock Plus or AdGuard: uBlock Origin Lite is not tested.",
       "abp": "Browser extension. Leaves out a few advanced rules it does not support.",
       "adguard": "Browser extension and apps. A few rules need its Trusted option."
     },
@@ -46,7 +48,7 @@
     "unavailable": "Rule count unavailable",
     "guide": "Setup guide",
     "details": "Version, URL and download",
-    "pressed": "Your ad blocker should now ask you to confirm. If nothing opened, check that it is installed and turned on in this browser, or copy the URL and follow the setup guide.",
+    "pressed": "Confirm in your ad blocker. Nothing opened? Check that it is installed, or use the setup guide.",
     "downloadNote": "A downloaded file does not update by itself."
   },
   "setup": {
@@ -142,11 +144,13 @@
     "intro": "Reports are public on GitHub and need an account. You can describe a website without naming it.",
     "ad": {
       "title": "An ad still shows",
-      "text": "Tell us what kind of ad it is and which ad blocker you use."
+      "text": "Tell us what kind of ad it is and which ad blocker you use.",
+      "form": "Kind of ad (banner, popup, video):\n\nAd blocker and browser:\n\nWebsite, or a description of it:\n"
     },
     "broken": {
       "title": "A website stopped working",
-      "text": "Tell us what is missing or broken."
+      "text": "Tell us what is missing or broken.",
+      "form": "What is missing or broken:\n\nAd blocker and browser:\n\nWebsite, or a description of it:\n"
     },
     "rule": {
       "title": "Suggest a rule",

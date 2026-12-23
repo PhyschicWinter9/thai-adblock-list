@@ -2,7 +2,7 @@ const RAW = 'https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list
 
 /** Subscribers depend on these addresses, so they must never change */
 export const FILTER_LISTS = [
-  { id: 'ublock', name: 'uBlock Origin', url: `${RAW}thai-adblock-list-ublockorigin.txt`, site: 'https://github.com/gorhill/uBlock#installation' },
+  { id: 'ublock', name: 'uBlock Origin', url: `${RAW}thai-adblock-list-ublockorigin.txt`, site: 'https://addons.mozilla.org/firefox/addon/ublock-origin/' },
   { id: 'abp', name: 'Adblock Plus', url: `${RAW}thai-adblock-list-adblockplus.txt`, site: 'https://adblockplus.org/' },
   { id: 'adguard', name: 'AdGuard', url: `${RAW}thai-adblock-list-adguard.txt`, site: 'https://adguard.com/' },
 ] as const

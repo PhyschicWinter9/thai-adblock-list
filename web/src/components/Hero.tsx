@@ -8,7 +8,7 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="container-page grid items-center gap-x-20 gap-y-12 py-12 sm:py-16 lg:grid-cols-2"
+      className="container-page grid items-center gap-x-20 gap-y-12 py-12 sm:py-16 lg:grid-cols-2 short:py-8"
     >
       <div>
         <h1 className="text-4xl leading-[1.1] tracking-tight sm:text-5xl sm:leading-[1.1] xl:text-6xl xl:leading-[1.05]">

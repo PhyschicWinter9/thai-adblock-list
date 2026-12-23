@@ -14,7 +14,7 @@ export default function BrowserDrawing() {
   const { t } = useI18n()
 
   return (
-    <svg viewBox="0 0 600 314" aria-hidden className="mx-auto w-full max-w-xl lg:max-w-none">
+    <svg viewBox="0 0 600 314" aria-hidden className="mx-auto w-full max-w-xl lg:max-w-none short:mr-0 short:max-w-md">
       <rect x="1" y="1" width="598" height="312" rx="14" className="fill-surface stroke-control" strokeWidth="1.5" />
       <path d="M1.75 44V15A13.25 13.25 0 0 1 15 1.75h570A13.25 13.25 0 0 1 598.25 15v29Z" className="fill-tint" />
       <circle cx="26" cy="23" r="6" fill="#e0524d" />
