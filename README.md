@@ -14,7 +14,7 @@ The main purpose of this repository is to block advertisements and unwanted cont
 
 ### Getting Started
 
-To utilize the Thai Adblock List, you can follow these steps:
+The [website](https://physchicwinter9.github.io/thai-adblock-list/) has a subscribe button and setup steps for each adblocker. To add the list by hand, follow these steps:
 
 1. Install an adblocker extension on your web browser. Popular options include:
 
@@ -35,6 +35,8 @@ To utilize the Thai Adblock List, you can follow these steps:
      AdGuard ignores the few rules in this list that run small scripts unless you tick "Trusted" when adding it. "Trusted" lets a list run scripts on the pages you visit, so tick it only for a source you trust. All other rules work without it.
 
    The old [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) link still works and now serves the Adblock Plus list. With uBlock Origin or AdGuard, use the links above to get every rule.
+
+   Do not use these lists with DNS blockers such as Pi-hole, AdGuard DNS or AdAway. Most rules hide parts of a page, which DNS blockers cannot do. In the AdGuard apps, add the list as a custom filter for ad blocking, not under DNS protection.
 
 5. Save the settings and reload the pages you visit to start enjoying an ad-free browsing experience.
 
@@ -208,7 +210,6 @@ If you encounter any issues or have suggestions for improvement, please feel fre
 
 If you're uncomfortable posting website URLs publicly, you can:
 
-- Send details via GitHub private message to maintainers
 - Describe the ad type and behavior in general terms
 - Use descriptive names instead of actual URLs (e.g., "a popular Thai streaming site")
 
@@ -218,7 +219,7 @@ The maintainers will work with you to identify and fix the issue without requiri
 
 This list is maintained and updated regularly to ensure effectiveness against new advertisement methods and to minimize false positives.
 
-Last major update: September 2025
+The [website](https://physchicwinter9.github.io/thai-adblock-list/) shows the current version and date of each list.
 
 ### License
 

@@ -1,107 +1,75 @@
-import React, { useState } from 'react';
-import { Menu, X, Globe, Shield, Moon, Sun } from 'lucide-react';
-import { useI18n } from '../hooks/useI18n';
-import { useTheme } from '../hooks/useTheme';
+import { Menu, Moon, Shield, Sun, X } from 'lucide-react'
+import { useState } from 'react'
+import { useI18n } from '../hooks/useI18n'
+import { useTheme } from '../hooks/useTheme'
 
-const Header: React.FC = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { language, changeLanguage, t } = useI18n();
-  const { theme, toggleTheme } = useTheme();
+const SECTIONS = ['subscribe', 'setup', 'notes', 'contribute']
+const ICON_BUTTON =
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-1.5 text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
 
-  const toggleLanguage = () => {
-    changeLanguage(language === 'en' ? 'th' : 'en');
-  };
+export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { t, language, changeLanguage } = useI18n()
+  const { dark, toggleTheme } = useTheme()
+  const other = language === 'en' ? 'th' : 'en'
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false);
-    }
-  };
+  const links = SECTIONS.map((section) => (
+    <a
+      key={section}
+      href={`#${section}`}
+      onClick={() => setMenuOpen(false)}
+      className="flex min-h-11 items-center rounded-lg px-3 font-medium whitespace-nowrap text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+    >
+      {t(`nav.${section}`)}
+    </a>
+  ))
 
   return (
-    <header className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 sticky top-0 z-50 transition-all duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex items-center space-x-3">
-            <div className="relative">
-              <Shield className="h-8 w-8 text-blue-600 dark:text-blue-400 transition-colors duration-300" />
-              <div className="absolute inset-0 bg-blue-600 dark:bg-blue-400 opacity-20 blur-sm rounded-full"></div>
-            </div>
-            <span className="text-xl font-bold text-gray-900 dark:text-white transition-colors duration-300">
-              Thai Adblock
-            </span>
-          </div>
+    <header
+      className="sticky top-0 z-10 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
+      onKeyDown={(event) => event.key === 'Escape' && setMenuOpen(false)}
+    >
+      <a href="#main" className="button button-primary absolute top-2 left-2 z-20 not-focus:sr-only">
+        {t('nav.skip')}
+      </a>
+      <div className="container-page flex h-16 items-center justify-between gap-2">
+        <a href="#top" className="flex min-h-11 items-center gap-2 font-bold whitespace-nowrap text-gray-900 sm:text-lg dark:text-white">
+          <Shield aria-hidden className="size-6 shrink-0 sm:size-7 text-blue-600 dark:text-blue-400" />
+          Thai Adblock
+        </a>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            {['home', 'features', 'contribute', 'download'].map((section) => (
-              <button
-                key={section}
-                onClick={() => scrollToSection(section)}
-                className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 font-medium relative group"
-              >
-                {t(`nav.${section}`)}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-600 dark:bg-blue-400 group-hover:w-full transition-all duration-300"></span>
-              </button>
-            ))}
-          </nav>
+        <nav aria-label={t('nav.label')} className="hidden gap-1 lg:flex">
+          {links}
+        </nav>
 
-          {/* Controls */}
-          <div className="flex items-center space-x-3">
-            {/* Theme Toggle */}
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300 hover:scale-105"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-5 w-5" />
-              ) : (
-                <Moon className="h-5 w-5" />
-              )}
-            </button>
-
-            {/* Language Toggle */}
-            <button
-              onClick={toggleLanguage}
-              className="flex items-center space-x-2 p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300 hover:scale-105"
-            >
-              <Globe className="h-5 w-5" />
-              <span className="text-sm font-medium">{language.toUpperCase()}</span>
-            </button>
-
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300"
-            >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
+        <div className="flex items-center">
+          <button type="button" onClick={() => changeLanguage(other)} lang={other} className={`${ICON_BUTTON} font-medium`}>
+            {other === 'th' ? 'ไทย' : 'English'}
+          </button>
+          <button type="button" onClick={toggleTheme} aria-label={t(dark ? 'nav.light' : 'nav.dark')} className={ICON_BUTTON}>
+            {dark ? <Sun aria-hidden className="size-5" /> : <Moon aria-hidden className="size-5" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={t('nav.menu')}
+            className={`${ICON_BUTTON} lg:hidden`}
+          >
+            {menuOpen ? <X aria-hidden className="size-6" /> : <Menu aria-hidden className="size-6" />}
+          </button>
         </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm">
-            <nav className="flex flex-col space-y-3">
-              {['home', 'features', 'contribute', 'download'].map((section) => (
-                <button
-                  key={section}
-                  onClick={() => scrollToSection(section)}
-                  className="text-left px-4 py-3 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-300 font-medium"
-                >
-                  {t(`nav.${section}`)}
-                </button>
-              ))}
-            </nav>
-          </div>
-        )}
       </div>
-    </header>
-  );
-};
 
-export default Header;
+      <nav
+        id="mobile-menu"
+        aria-label={t('nav.label')}
+        hidden={!menuOpen}
+        className="border-t border-gray-200 px-1 py-2 lg:hidden dark:border-gray-800"
+      >
+        {links}
+      </nav>
+    </header>
+  )
+}

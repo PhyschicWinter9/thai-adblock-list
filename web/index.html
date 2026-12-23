@@ -1,25 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/assets/adblock.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Thai Adblock List - Open source ad blocking filters for Thai websites. Compatible with uBlock Origin, Adblock Plus, and AdGuard." />
-    <meta name="keywords" content="adblock, thailand, thai, filter list, ublock origin, adblock plus, ad blocker, open source" />
-    <meta name="author" content="Thai Adblock List Contributors" />
-    
-    <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="Thai Adblock List - Ad blocking filters for Thai websites" />
-    <meta property="og:description" content="Open source filter list for blocking ads and trackers on Thai websites. Compatible with popular ad blocking software." />
+    <title>Thai Adblock List: ad blocking filters for Thai websites</title>
+    <meta name="description" content="A free, open-source filter list that hides ads, popups and gambling banners on Thai websites. For uBlock Origin, Adblock Plus and AdGuard. ฟิลเตอร์บล็อกโฆษณาสำหรับเว็บไซต์ไทย" />
+    <link rel="canonical" href="https://physchicwinter9.github.io/thai-adblock-list/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://github.com/PhyschicWinter9/thai-adblock-list" />
-    
-    <!-- Twitter Meta Tags -->
+    <meta property="og:url" content="https://physchicwinter9.github.io/thai-adblock-list/" />
+    <meta property="og:title" content="Thai Adblock List" />
+    <meta property="og:description" content="A free, open-source filter list that hides ads, popups and gambling banners on Thai websites." />
+    <meta property="og:image" content="https://physchicwinter9.github.io/thai-adblock-list/social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Thai Adblock List" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Thai Adblock List - Ad blocking filters for Thai websites" />
-    <meta name="twitter:description" content="Open source filter list for blocking ads and trackers on Thai websites. Compatible with popular ad blocking software." />
-    
-    <title>Thai Adblock List - Ad blocking filters for Thai websites</title>
+
+    <!-- Before the first paint, so a saved light theme does not flash dark -->
+    <script>
+      if (localStorage.getItem('thai-adblock-theme') === 'light') document.documentElement.classList.remove('dark')
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..700&display=swap" />
   </head>
   <body>
     <div id="root"></div>

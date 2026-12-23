@@ -101,7 +101,13 @@ function ruleError(rule: string, checks: EngineChecks): string | null {
   }
   // The source is written in uBlock Origin syntax and must also convert to AdGuard.
   // Adblock Plus supports less, so rules it cannot use are left out of its list instead.
-  return checks.uBlockOrigin(rule) ?? checks.adGuard(rule);
+  const error = checks.uBlockOrigin(rule) ?? checks.adGuard(rule);
+  if (error) return error;
+  // Hiding exceptions need no check: Adblock Plus cannot use the rule they cancel either.
+  if (/^@@|[$,]badfilter(?:,|$)/.test(rule) && checks.adBlockPlus(rule)) {
+    return 'Adblock Plus cannot use this exception, so its list would block more than the others';
+  }
+  return null;
 }
 
 /**

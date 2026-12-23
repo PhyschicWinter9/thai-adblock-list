@@ -196,6 +196,18 @@ describe('rules Adblock Plus cannot use', () => {
   });
 });
 
+describe('exceptions Adblock Plus cannot use', () => {
+  for (const rule of ['@@||example.org/player.js$script,to=example.org', '||ads.example.com^$badfilter']) {
+    it(`stop publishing, because that list would block more: ${rule}`, () => {
+      workspace.write(SOURCE, `${FIXTURE}\n${rule}\n`);
+      const { code, log } = workspace.run();
+      assert.notEqual(code, 0);
+      assert.match(log, /Adblock Plus cannot use this exception/);
+      assertUnchanged();
+    });
+  }
+});
+
 describe('subscription URLs', () => {
   it('serves the Adblock Plus list at the legacy URL', () => {
     assert.equal(published[LEGACY], published['thai-adblock-list-adblockplus.txt']);

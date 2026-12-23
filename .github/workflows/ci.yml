@@ -65,7 +65,7 @@ jobs:
         run: npm run validate
 
   web:
-    name: Build the website
+    name: Check the website
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -84,6 +84,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
 
       - name: Build
         run: npm run build

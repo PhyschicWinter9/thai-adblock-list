@@ -1,17 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@100;200;300;400;500;600;700&family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Noto+Sans+Thai:wght@100..900&family=Prompt:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
+  --font-sans: "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
 
-  /* IBM Plex Sans Thai font */
-  /* --font-sans: "IBM Plex Sans Thai", "IBM Plex Sans Thai Placeholder", sans-serif; */
-  /* Noto Sans Thai font */
-  --font-sans: "Noto Sans Thai", "Noto Sans Thai Placeholder", sans-serif;
-  /* Kanit font */
-  /* --font-sans: "Kanit", "Kanit Placeholder", sans-serif; */
-  /* Prompt font */
-  /* --font-sans: "Prompt", "Prompt Placeholder", sans-serif; */
-
-  /* Custom gray color palette */
   --color-gray-50: #f9fafb;
   --color-gray-100: #f3f4f6;
   --color-gray-200: #e5e7eb;
@@ -23,46 +16,83 @@
   --color-gray-800: #1f2937;
   --color-gray-900: #111827;
   --color-gray-950: #030712;
-
-  /* Custom animations */
-  --animate-fade-in: fadeIn 0.5s ease-in-out;
-  --animate-slide-up: slideUp 0.5s ease-out;
-  --animate-scale-in: scaleIn 0.3s ease-out;
-
-  /* Custom backdrop blur */
-  --backdrop-blur-xs: 2px;
 }
 
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: 5rem;
   }
-  100% {
-    opacity: 1;
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-white text-gray-600 dark:bg-gray-900 dark:text-gray-300;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-bold text-balance text-gray-900 dark:text-white;
+  }
+
+  a,
+  button,
+  summary {
+    @apply cursor-pointer transition-colors duration-150;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
+  }
+
+  ::selection {
+    @apply bg-blue-600 text-white;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      transition: background-color 150ms, color 150ms;
+    }
   }
 }
 
-@keyframes slideUp {
-  0% {
-    transform: translateY(20px);
-    opacity: 0;
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
+
+  .section {
+    @apply border-t border-gray-200 py-16 sm:py-20 dark:border-gray-800;
+  }
+
+  .section-title {
+    @apply text-3xl sm:text-4xl;
+  }
+
+  .section-intro {
+    @apply mt-3 max-w-2xl text-lg leading-relaxed text-pretty;
+  }
+
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2 text-center font-semibold;
+  }
+
+  .button-primary {
+    @apply bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800;
+  }
+
+  .button-secondary {
+    @apply border border-gray-300 text-gray-900 hover:bg-gray-100 active:bg-gray-200 dark:border-gray-700 dark:text-white dark:hover:bg-gray-800 dark:active:bg-gray-700;
+  }
+
+  .link {
+    @apply font-medium text-blue-700 underline decoration-blue-700/40 underline-offset-4 hover:decoration-current dark:text-blue-400 dark:decoration-blue-400/40;
   }
 }
-
-@keyframes scaleIn {
-  0% {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-/* Configure dark mode using class strategy */
-@variant dark (&:is([data-theme="dark"] *, .dark *));

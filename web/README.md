@@ -1,69 +1,28 @@
-# React + TypeScript + Vite
+# Thai Adblock List website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The landing page at <https://physchicwinter9.github.io/thai-adblock-list/>, in English and Thai. Built with React, TypeScript, Vite and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+You need Node.js 22.18 or newer. Run `npm ci` in this folder first.
 
-## Expanding the ESLint configuration
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the site on your computer |
+| `npm run lint` | Checks the code style |
+| `npm test` | Checks the subscription addresses, list reading and translations |
+| `npm run build` | Checks types and builds the site into `dist/` |
+| `npm run preview` | Shows the built site at the same `/thai-adblock-list/` path as GitHub Pages |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Where things are
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- `src/data/filterLists.ts`: the public list addresses. Subscribers depend on them, so never change them.
+- `src/i18n/locales/`: every text on the page. Change `en.json` and `th.json` together. `npm test` fails when their keys differ.
+- `index.html`: the title, description and link preview for search engines and social media.
+- `public/social.png`: the 1200×630 link preview image.
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+The page reads the rule count, date and version from the published lists while it loads. When GitHub cannot be reached, the subscribe buttons and links still work.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Publishing
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+A push to `main` that changes `web/` builds the site and publishes it to GitHub Pages.
