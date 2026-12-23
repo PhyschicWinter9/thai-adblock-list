@@ -5,7 +5,7 @@ import { contentTypes } from 'adblockpluscore/lib/contentTypes.js';
 import { Filter } from 'adblockpluscore/lib/filterClasses.js';
 import { CombinedMatcher } from 'adblockpluscore/lib/matcher.js';
 import { parseURL } from 'adblockpluscore/lib/url.js';
-import { ROOT, SOURCE, Workspace, readText, rulesOf } from './helpers.js';
+import { LEGACY, ROOT, SOURCE, Workspace, readText, rulesOf } from './helpers.js';
 
 /** Lists generated from the real source, matched by the engines that will load them. */
 type Type = 'image' | 'media' | 'script' | 'stylesheet' | 'xmlhttprequest' | 'popup';
@@ -16,6 +16,7 @@ const engines: Record<string, Blocks> = {};
 const lists: Record<string, string[]> = {};
 let ubo: StaticNetFilteringEngine;
 let workspace: Workspace;
+let outputs: Record<string, string>;
 
 before(async () => {
   const { Engine, Request, RequestType } = await import('@adguard/tsurlfilter');
@@ -29,7 +30,7 @@ before(async () => {
     popup: RequestType.Document,
   };
   workspace = new Workspace(readText(`${ROOT}/${SOURCE}`));
-  const outputs = workspace.seed();
+  outputs = workspace.seed();
   const uboText = outputs['thai-adblock-list-ublockorigin.txt'] ?? '';
   lists['uBlock Origin'] = rulesOf(uboText);
   lists['Adblock Plus'] = rulesOf(outputs['thai-adblock-list-adblockplus.txt'] ?? '');
@@ -105,6 +106,22 @@ describe('effective filtering: page loads and popups', () => {
     for (const [name, blocks] of Object.entries(engines)) {
       assert.equal(blocks('https://koyso.com/x', 'https://example.org/', 'popup'), true, name);
     }
+  });
+});
+
+describe('legacy subscription from the real source', () => {
+  it('holds only current rules, without embedded images', () => {
+    const legacy = outputs[LEGACY] ?? '';
+    const source = new Set(rulesOf(readText(`${ROOT}/${SOURCE}`)).map((rule) => rule.trim()));
+    assert.ok(rulesOf(legacy).length > 200);
+    assert.deepEqual(rulesOf(legacy).filter((rule) => !source.has(rule)), []);
+    assert.doesNotMatch(legacy, /data:image|base64/i);
+    assert.ok(legacy.length < 100_000, `${legacy.length} bytes`);
+  });
+  it('domains.txt holds only well-formed host names', () => {
+    const domains = rulesOf(outputs['domains.txt'] ?? '');
+    assert.ok(domains.length > 0);
+    assert.deepEqual(domains.filter((domain) => !/^(?:[a-z0-9_-]+\.)+[a-z0-9-]+$/.test(domain)), []);
   });
 });
 

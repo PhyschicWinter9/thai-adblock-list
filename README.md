@@ -10,7 +10,6 @@ The main purpose of this repository is to block advertisements and unwanted cont
 
 - Block intrusive advertisements on Thai websites
 - Block malicious ads including illegal gambling advertisements
-- Improve page loading speed and reduce bandwidth usage
 - Provide a cleaner and safer browsing experience
 
 ### Getting Started
@@ -30,7 +29,7 @@ To utilize the Thai Adblock List, you can follow these steps:
 
 4. Add the URL for your adblocker as a custom adblock list:
 
-   - uBlock Origin: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-ublockorigin.txt
+   - uBlock Origin or Brave: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-ublockorigin.txt
    - Adblock Plus: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adblockplus.txt
    - AdGuard: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adguard.txt
 
@@ -42,10 +41,7 @@ To utilize the Thai Adblock List, you can follow these steps:
 
 - Optimized for Thai websites and Thai language content
 - Blocks malicious advertisements including illegal gambling ads
-- Improves page loading speed and reduces bandwidth usage
-- Regular updates to maintain effectiveness
-- Compatible with major adblocker extensions (uBlock Origin, Adblock Plus, AdGuard)
-- Support for both desktop and mobile browsers
+- Separate lists for uBlock Origin, Adblock Plus and AdGuard, each checked with that adblocker's own filter engine
 
 ### Contributing
 
@@ -53,7 +49,7 @@ Contributions to the Thai Adblock List are highly encouraged and appreciated. To
 
 1. Fork the repository to your GitHub account.
 
-2. Make the necessary changes or additions to the adblock list file, ensuring that the formatting follows the established guidelines.
+2. Make the necessary changes or additions in `adblock-filters-list/adblock-filters-list.txt`, ensuring that the formatting follows the established guidelines.
 
 3. Test your changes thoroughly to ensure they work correctly and don't break website functionality.
 
@@ -97,6 +93,12 @@ Organize your filters using section comments in `adblock-filters-list/adblock-fi
 ! ===== Section 2: Streaming sites =====
 ! Last updated: 25-09-2025
 [filter rules here]
+```
+
+If a release removes more than 10% of the published rules, it stops until you approve it. The error prints an entry with a `digest`. Add it, with a reason, to a list in `adblock-filters-list/approved-removals.json`:
+
+```json
+[{ "digest": "...", "reason": "These sites have closed" }]
 ```
 
 **2. Keep Personal Records Separate**

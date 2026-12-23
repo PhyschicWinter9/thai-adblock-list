@@ -38,8 +38,12 @@ export function ruleHosts(rule: string): string[] {
  * Extract unique domains from adblock rules
  */
 export function extractDomains(rules: string[]): string[] {
-  const hosts = rules.filter(rule => !isComment(rule)).flatMap(ruleHosts).map(host => host.trim());
-  return removeDuplicates(hosts.filter(host => host !== '' && !/[*~]/.test(host))).sort();
+  const hosts = rules
+    .filter(rule => !isComment(rule))
+    .flatMap(ruleHosts)
+    .map(host => host.trim().toLowerCase().replace(/\.$/, ''));
+  // Skip wildcards, excluded sites (~) and regular expressions (/.../)
+  return removeDuplicates(hosts.filter(host => host !== '' && !/[*~/]/.test(host))).sort();
 }
 
 /**

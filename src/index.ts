@@ -11,7 +11,7 @@ import {
   EngineChecks,
   GenerationResult 
 } from './types/index.js';
-import { publishFiles, recover } from './lib/publish.js';
+import { LEGACY_FILE, publishFiles, recover } from './lib/publish.js';
 import { createLogger } from './lib/utils.js';
 import { checkRuleLoss, loadEngineChecks, parseList, validateOutput } from './lib/validation.js';
 
@@ -53,9 +53,6 @@ const adblockConfigs: AdblockConfigs = {
   adBlockPlus: adBlockPlusConfig,
   adGuard: adGuardConfig
 };
-
-/** The first public URL, in the project root. People still subscribe to it, so it gets the plainest list. */
-const LEGACY_FILE = '../thai-adblock-list.txt';
 
 const listFileName = (name: string): string => `thai-adblock-list-${name.toLowerCase()}.txt`;
 
@@ -103,6 +100,7 @@ function buildOutputs(generator: AdblockGenerator, rules: string[], checks: Engi
     const result = generator.buildAdblockList(rules, adblockConfig, listFileName(name), check);
     validateOutput(result.fileName, result.content, check, rules, config.maxSkippedPercent);
     results.push(result);
+    // The old URL gets the plainest syntax, because its subscribers may use any adblocker.
     if (name === 'adBlockPlus') results.push({ ...result, fileName: LEGACY_FILE });
   }
   if (config.generateDomainList) results.push(generator.buildDomainList(rules, 'domains.txt'));

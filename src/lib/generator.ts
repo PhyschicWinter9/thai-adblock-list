@@ -270,7 +270,7 @@ ${adblockConfig.additionalHeader ?? ''}
 ! Homepage: ${this.config.homepage}
 ! Total domains: ${domains.length}
 !
-! Inventory of the sites named in the adblock rules.
+! Inventory of the hosts that the rules start with, including exceptions.
 ! Do NOT use this file as a DNS or hosts blocklist: it includes normal websites.
 !
 `;

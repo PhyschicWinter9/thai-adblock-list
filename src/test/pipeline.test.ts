@@ -130,6 +130,10 @@ describe('domains.txt', () => {
     '##.ad': [],
     '! ||a.com^': [],
     '/ads/banner.js': [],
+    '/ads[0-9]+\\.com/##.ad': [],
+    '||Example.COM^': ['example.com'],
+    '||a.com.^': ['a.com'],
+    '||1.2.3.4^': ['1.2.3.4'],
   };
   for (const [rule, domains] of Object.entries(cases)) {
     it(`${rule} -> ${domains.join(', ') || 'nothing'}`, () => assert.deepEqual(extractDomains([rule]), domains));

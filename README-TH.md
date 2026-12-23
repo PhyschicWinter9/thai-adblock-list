@@ -12,7 +12,6 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
 
 - บล็อกโฆษณารบกวนบนเว็บไซต์ภาษาไทย
 - บล็อกโฆษณาที่เป็นอันตราย รวมถึงโฆษณาการพนันผิดกฎหมาย
-- เพิ่มความเร็วในการโหลดหน้าเว็บและลดการใช้แบนด์วิดท์
 - มอบประสบการณ์การท่องเว็บที่สะอาดและปลอดภัยยิ่งขึ้น
 
 ### เริ่มต้นใช้งาน
@@ -32,7 +31,7 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
 
 4. เพิ่ม URL ที่ตรงกับตัวบล็อกโฆษณาของคุณเป็นรายการ adblock ที่กำหนดเอง:
 
-   - uBlock Origin: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-ublockorigin.txt
+   - uBlock Origin หรือ Brave: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-ublockorigin.txt
    - Adblock Plus: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adblockplus.txt
    - AdGuard: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adguard.txt
 
@@ -44,10 +43,7 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
 
 - ปรับแต่งมาสำหรับเว็บไซต์ภาษาไทยและเนื้อหาภาษาไทยโดยเฉพาะ
 - บล็อกโฆษณาที่เป็นอันตราย รวมถึงโฆษณาการพนันผิดกฎหมาย
-- เพิ่มความเร็วในการโหลดหน้าเว็บและลดการใช้แบนด์วิดท์
-- อัปเดตอย่างสม่ำเสมอเพื่อรักษาประสิทธิภาพ
-- ใช้งานได้กับส่วนขยายบล็อกโฆษณาหลักๆ (uBlock Origin, Adblock Plus, AdGuard)
-- รองรับทั้งเบราว์เซอร์บนเดสก์ท็อปและมือถือ
+- มีรายการแยกสำหรับ uBlock Origin, Adblock Plus และ AdGuard โดยแต่ละรายการผ่านการตรวจสอบด้วยเอนจินตัวกรองของตัวบล็อกโฆษณานั้น
 
 ### การมีส่วนร่วม
 
@@ -55,7 +51,7 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
 
 1. Fork ที่เก็บข้อมูลนี้ไปยังบัญชี GitHub ของคุณ
 
-2. ทำการเพิ่มหรือแก้ไขไฟล์รายการบล็อกโฆษณาตามที่ต้องการ โดยให้แน่ใจว่ารูปแบบที่กำหนดไว้ถูกต้อง
+2. ทำการเพิ่มหรือแก้ไขกฎในไฟล์ `adblock-filters-list/adblock-filters-list.txt` ตามที่ต้องการ โดยให้แน่ใจว่ารูปแบบที่กำหนดไว้ถูกต้อง
 
 3. ทดสอบการเปลี่ยนแปลงของคุณอย่างละเอียดเพื่อให้แน่ใจว่าทำงานได้อย่างถูกต้องและไม่ทำให้เว็บไซต์ใช้งานไม่ได้
 
@@ -99,6 +95,12 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
 ! ===== ส่วนที่ 2: เว็บไซต์สตรีมมิ่ง =====
 ! อัปเดตล่าสุด: 25-09-2025
 [filter rules here]
+```
+
+หากการอัปเดตลบกฎที่เผยแพร่แล้วมากกว่า 10% ระบบจะหยุดจนกว่าคุณจะอนุมัติ ข้อความแจ้งข้อผิดพลาดจะแสดงรายการที่มีค่า `digest` ให้เพิ่มรายการนั้นพร้อมเหตุผลลงใน `adblock-filters-list/approved-removals.json`:
+
+```json
+[{ "digest": "...", "reason": "เว็บไซต์เหล่านี้ปิดไปแล้ว" }]
 ```
 
 **2. เก็บบันทึกส่วนตัวแยกต่างหาก**
