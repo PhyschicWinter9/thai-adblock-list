@@ -65,6 +65,7 @@ describe('quality review: risks', () => {
     ['a.com##.banner:nth-of-type(2)', /^INFO 1: .*position/],
     ['a.com##.elementor-element-21c1940', /^INFO 1: .*Elementor/],
     ['a.com##.ad:remove()', /^INFO 1: .*Adblock Plus/],
+    ['a.com##+js(aopr, document.onclick)', /^INFO 1: .*Adblock Plus/],
   ];
   for (const [rule, expected] of cases) {
     it(`flags ${rule}`, () => assert.ok(review(rule).some((line) => expected.test(line)), review(rule).join('\n')));

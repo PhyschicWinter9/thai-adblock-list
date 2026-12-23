@@ -46,6 +46,8 @@ export async function loadEngineChecks(): Promise<EngineChecks> {
     adBlockPlus: (rule): string | null => {
       const filter = Filter.fromText(Filter.normalize(rule));
       if (filter.type === 'invalid') return `Adblock Plus: ${filter.reason ?? 'invalid filter'}`;
+      // Adblock Plus reads a scriptlet as a selector that never matches
+      if (/#@?#\+js\(/.test(rule)) return 'Adblock Plus: scriptlets are not supported';
       return /#@?#/.test(rule) && isProcedural(rule) ? 'Adblock Plus: selector is not plain CSS' : null;
     },
   };

@@ -17,14 +17,8 @@ export const adBlockPlusConfig: AdblockConfig = {
     // Normalize whitespace
     (rule: string): string => normalizeRule(rule),
     
-    // Convert uBlock Origin specific syntax to Adblock Plus compatible
+    // Never rewrite a rule here: a rule without its unsupported option would block more
     (rule: string): string | null => {
-      // Remove uBlock Origin specific modifiers that ABP doesn't support
-      if (rule.includes('$redirect=')) {
-        // Convert redirect to generic block for ABP
-        return rule.replace(/\$redirect=[^,]*,?/g, '$').replace(/\$$/g, '');
-      }
-      
       // Handle removeparam (not supported in ABP)
       if (rule.includes('$removeparam')) {
         // Remove these rules as ABP doesn't support them

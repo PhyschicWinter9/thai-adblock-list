@@ -86,6 +86,30 @@ describe('partial generation failure', () => {
   }
 });
 
+describe('rules Adblock Plus cannot use', () => {
+  it('are left out whole, never rewritten into a broader rule', () => {
+    const unsupported = [
+      '||x.com/a.js$redirect=noopjs',
+      '||x.com/b.js$script,redirect=noopjs',
+      '||x.com/c.js$redirect=noopjs,script',
+      '||x.com^$removeparam=utm',
+      'x.com##+js(aopr, open)',
+      'x.com##.ad:remove()',
+    ];
+    const kept = Array.from({ length: 60 }, (_, index) => `||kept${index}.com^`);
+    workspace.write(SOURCE, [...kept, ...unsupported].join('\n'));
+    const { code, log } = workspace.run({ ALLOW_NO_BASELINE: '1', RULE_BASELINE_FILE: workspace.path('none') });
+    assert.equal(code, 0, log);
+    const outputs = workspace.outputs();
+    for (const name of ['thai-adblock-list-adblockplus.txt', LEGACY]) {
+      assert.doesNotMatch(outputs[name] ?? '', /x\.com/, name);
+    }
+    for (const rule of unsupported) {
+      assert.ok((outputs['thai-adblock-list-ublockorigin.txt'] ?? '').split('\n').includes(rule), rule);
+    }
+  });
+});
+
 describe('subscription URLs', () => {
   it('serves the Adblock Plus list at the legacy URL', () => {
     assert.equal(published[LEGACY], published['thai-adblock-list-adblockplus.txt']);
