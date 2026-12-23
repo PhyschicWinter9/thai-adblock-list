@@ -1,0 +1,57 @@
+[AdGuard]
+! Version: 1.3-DDMMYYYY
+! Title: Thai Adblock List for AdGuard
+! Last modified: DD-MM-YYYY
+! Expires: 1 day (update frequency)
+! Homepage: https://github.com/PhyschicWinter9/thai-adblock-list
+! Description: Comprehensive adblock list for Thai websites optimized for AdGuard products
+!
+! This is a list of adservers and trackers that are blocked by default.
+! You can add your own filters here. Just make sure to use the $badfilter
+! option, otherwise your filter will be ignored.
+!
+! This list is maintained by PhyschicWinter9.
+! Please report unblocked adservers or other issues here: https://github.com/PhyschicWinter9/thai-adblock-list/issues
+!
+! This list is optimized for AdGuard products
+! AdGuard supports extended syntax and advanced filtering
+! Compatible with AdGuard Browser Extension, AdGuard for Windows/Mac/Android/iOS
+!
+! ===== Synthetic fixture. Never published. =====
+@@||example.org/banners/logo.gif$image
+||ads.example.com^
+||ads2.example.com^$third-party
+||example.org/banners/*.gif$image
+||media.example.com^$media,xmlhttprequest
+||popup.example.net^$popup
+##.generic-sponsor
+example.com,example.org##div[id^="ad-"]
+example.com##.ad
+example.com##.item:has-text(Sponsored)
+example.com##.promo-1
+example.com##.promo-10
+example.com##.promo-11
+example.com##.promo-12
+example.com##.promo-13
+example.com##.promo-14
+example.com##.promo-15
+example.com##.promo-16
+example.com##.promo-17
+example.com##.promo-18
+example.com##.promo-2
+example.com##.promo-3
+example.com##.promo-4
+example.com##.promo-5
+example.com##.promo-6
+example.com##.promo-7
+example.com##.promo-8
+example.com##.promo-9
+example.com###banner
+example.com##+js(no-window-open-if)
+example.com##div#overlay:remove()
+example.net#@#.ad
+example.org##.bottom-ad
+example.org##.float-ad
+example.org##.side-ad
+example.org##.top-ad
+sub.example.net##.box > .sponsor:nth-of-type(2)

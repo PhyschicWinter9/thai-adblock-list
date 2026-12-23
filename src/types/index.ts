@@ -16,6 +16,23 @@ export interface GeneratorConfig {
   enabledAdblockers: Record<string, boolean>;
   /** Generate domain list */
   generateDomainList: boolean;
+  /** Largest share of published rules that may disappear without approval */
+  maxRuleLossPercent: number;
+  /** Largest share of source rules an engine's list may leave out */
+  maxSkippedPercent: number;
+  /** File listing approved bulk removals */
+  approvalFile: string;
+}
+
+/**
+ * Returns why an engine cannot use a rule, or null when it can
+ */
+export type EngineCheck = (rule: string) => string | null;
+
+export interface EngineChecks {
+  uBlockOrigin: EngineCheck;
+  adBlockPlus: EngineCheck;
+  adGuard: EngineCheck;
 }
 
 /**
@@ -144,7 +161,8 @@ export interface DomainExtractionOptions {
  * Generation result interface
  */
 export interface GenerationResult {
-  outputPath: string;
+  fileName: string;
+  content: string;
   rulesProcessed: number;
   originalRulesCount: number;
   statistics: RuleStatistics;

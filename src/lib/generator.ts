@@ -3,6 +3,8 @@ import * as path from 'path';
 import {
   GeneratorConfig,
   AdblockConfig,
+  EngineCheck,
+  EngineChecks,
   RuleStatistics,
   GenerationResult,
   DateFormat,
@@ -12,12 +14,13 @@ import {
 import {
   formatDate,
   extractDomains,
-  validateRules,
+  isComment,
   validateFilePath,
   removeDuplicates,
   createLogger,
   getRuleType,
 } from './utils.js';
+import { decodeSource, validateRules } from './validation.js';
 
 export class AdblockGenerator {
   private readonly logger = createLogger('Generator');
@@ -55,7 +58,7 @@ export class AdblockGenerator {
   /**
    * Load rules from a file
    */
-  public loadRules(filePath: string): string[] {
+  public loadRules(filePath: string, checks: EngineChecks): string[] {
     try {
       validateFilePath(filePath);
       
@@ -71,13 +74,8 @@ export class AdblockGenerator {
       
       this.logger.info(`Loading rules from: ${fullPath}`);
       
-      const content = fs.readFileSync(fullPath, 'utf8');
-      const rules = content
-        .split('\n')
-        .map(rule => rule.trim())
-        .filter(rule => rule.length > 0);
-      
-      const validationResult = validateRules(rules);
+      const lines = decodeSource(fs.readFileSync(fullPath)).split(/\r\n?|\n/);
+      const validationResult = validateRules(lines, checks);
       
       if (validationResult.warnings.length > 0) {
         this.logger.warn(`Found ${validationResult.warnings.length} warnings during validation`);
@@ -91,7 +89,7 @@ export class AdblockGenerator {
       
       if (validationResult.errors.length > 0) {
         this.logger.error(`Found ${validationResult.errors.length} errors during validation`);
-        validationResult.errors.slice(0, 3).forEach(error => {
+        validationResult.errors.slice(0, 20).forEach(error => {
           this.logger.error(error);
         });
         throw new AdblockGeneratorError(
@@ -213,7 +211,7 @@ ${adblockConfig.additionalHeader ?? ''}
       }
       
       // Alphabetical order for same priority
-      return a.localeCompare(b);
+      return a.localeCompare(b, 'en'); // Fixed locale: same order on every machine
     });
   }
 
@@ -239,72 +237,36 @@ ${adblockConfig.additionalHeader ?? ''}
   }
 
   /**
-   * Generate adblock list file
+   * Build an adblock list, leaving out rules the engine cannot use
    */
-  public async generateAdblockList(
+  public buildAdblockList(
     rules: string[],
     adblockConfig: AdblockConfig,
-    outputPath: string
-  ): Promise<GenerationResult> {
-    try {
-      validateFilePath(outputPath);
-      
-      // Ensure output directory exists
-      const outputDir = path.dirname(outputPath);
-      if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir, { recursive: true });
-        this.logger.info(`Created output directory: ${outputDir}`);
-      }
-      
-      // Process rules for this adblock format
-      const processedRules = this.processRules(rules, adblockConfig);
-      
-      // Generate header
-      const header = this.generateHeader(adblockConfig);
-      
-      // Combine header and rules
-      const content = `${header + processedRules.join('\n')  }\n`;
-      
-      // Write to file
-      fs.writeFileSync(outputPath, content, 'utf8');
-      
-      const statistics = this.getStatistics(processedRules);
-      
-      this.logger.info(`Generated ${outputPath} with ${processedRules.length} rules`);
-      
-      return {
-        outputPath,
-        rulesProcessed: processedRules.length,
-        originalRulesCount: rules.length,
-        statistics
-      };
-      
-    } catch (error) {
-      if (error instanceof AdblockGeneratorError) {
-        throw error;
-      }
-      
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      throw new AdblockGeneratorError(
-        `Failed to generate adblock list: ${errorMessage}`,
-        'GENERATION_FAILED',
-        { originalError: error, outputPath, adblockConfig: adblockConfig.extensionName }
-      );
-    }
+    fileName: string,
+    check: EngineCheck
+  ): GenerationResult {
+    const processedRules = this.processRules(rules, adblockConfig).filter(rule => {
+      const problem = isComment(rule) ? null : check(rule);
+      if (problem) this.logger.warn(`Left out of ${fileName}: ${rule} (${problem})`);
+      return !problem;
+    });
+
+    return {
+      fileName,
+      content: `${this.generateHeader(adblockConfig) + processedRules.join('\n')}\n`,
+      rulesProcessed: processedRules.length,
+      originalRulesCount: rules.length,
+      statistics: this.getStatistics(processedRules)
+    };
   }
 
   /**
-   * Generate domain list file
+   * Build the domain list
    */
-  public async generateDomainList(rules: string[], outputPath: string): Promise<GenerationResult> {
-    try {
-      validateFilePath(outputPath);
-      
-      const domains = extractDomains(rules);
-      const timestamp = formatDate(new Date(), DateFormat.DD_MM_YYYY);
-      
-      const header = `[Domain List]
-! Created: ${timestamp}
+  public buildDomainList(rules: string[], fileName: string): GenerationResult {
+    const domains = extractDomains(rules);
+    const header = `[Domain List]
+! Created: ${formatDate(new Date(), DateFormat.DD_MM_YYYY)}
 ! Homepage: ${this.config.homepage}
 ! Total domains: ${domains.length}
 !
@@ -312,38 +274,14 @@ ${adblockConfig.additionalHeader ?? ''}
 !
 !
 `;
-      
-      const content = `${header + domains.join('\n')  }\n`;
-      
-      // Ensure output directory exists
-      const outputDir = path.dirname(outputPath);
-      if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir, { recursive: true });
-      }
-      
-      fs.writeFileSync(outputPath, content, 'utf8');
-      
-      this.logger.info(`Generated domain list with ${domains.length} domains`);
-      
-      return {
-        outputPath,
-        rulesProcessed: domains.length,
-        originalRulesCount: rules.length,
-        statistics: this.getStatistics(rules)
-      };
-      
-    } catch (err) {
-      if (err instanceof AdblockGeneratorError) {
-        throw err;
-      }
-      
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-      throw new AdblockGeneratorError(
-        `Failed to generate domain list: ${errorMessage}`,
-        'DOMAIN_GENERATION_FAILED',
-        { originalError: err, outputPath }
-      );
-    }
+
+    return {
+      fileName,
+      content: `${header + domains.join('\n')}\n`,
+      rulesProcessed: domains.length,
+      originalRulesCount: rules.length,
+      statistics: this.getStatistics(rules)
+    };
   }
 
   /**

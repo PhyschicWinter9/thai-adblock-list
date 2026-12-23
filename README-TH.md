@@ -30,9 +30,13 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
 
 3. ไปที่การตั้งค่าหรือตัวเลือกของส่วนขยาย Adblock ที่คุณติดตั้ง และเลือกเมนู "ตัวกรอง" หรือ "ตัวกรองเพิ่มเติม" หรือ "ตัวกรองที่กำหนดเอง"
 
-4. เพิ่ม URL ต่อไปนี้เป็นรายการ adblock ที่กำหนดเอง:
+4. เพิ่ม URL ที่ตรงกับตัวบล็อกโฆษณาของคุณเป็นรายการ adblock ที่กำหนดเอง:
 
-   [Thai Adblock List RAW](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt)
+   - uBlock Origin: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-ublockorigin.txt
+   - Adblock Plus: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adblockplus.txt
+   - AdGuard: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adguard.txt
+
+   ลิงก์เดิม [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) ยังใช้งานได้ แต่จะไม่มีการเพิ่มกฎใหม่แล้ว หากคุณใช้ลิงก์นี้อยู่ โปรดเปลี่ยนไปใช้ลิงก์ด้านบน
 
 5. บันทึกการตั้งค่าและโหลดหน้าเว็บที่คุณเข้าชมใหม่เพื่อเริ่มเพลิดเพลินกับประสบการณ์การเรียกดูที่ไม่มีโฆษณา
 
@@ -94,7 +98,7 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
 
 **1. ใช้ Comments ในไฟล์ตัวกรอง**
 
-จัดระเบียบตัวกรองของคุณโดยใช้ section comments ในไฟล์ `thai-adblock-list.txt`:
+จัดระเบียบตัวกรองของคุณโดยใช้ section comments ในไฟล์ `adblock-filters-list/adblock-filters-list.txt` ห้ามแก้ไขไฟล์ใน `subscription/` เพราะระบบสร้างขึ้นอัตโนมัติ และรัน `npm run validate` เพื่อตรวจสอบการแก้ไข:
 
 ```
 ! ===== ส่วนที่ 1: เว็บไซต์ไทยทั่วไป =====

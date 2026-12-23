@@ -8,9 +8,12 @@ import {
   GeneratorConfig, 
   AdblockConfigs, 
   AdblockGeneratorError,
+  EngineChecks,
   GenerationResult 
 } from './types/index.js';
+import { publishFiles, recover } from './lib/publish.js';
 import { createLogger } from './lib/utils.js';
+import { checkRuleLoss, loadEngineChecks, parseList, validateOutput } from './lib/validation.js';
 
 // Initialize logger
 const logger = createLogger('Main');
@@ -36,7 +39,12 @@ const config: GeneratorConfig = {
   },
   
   // Generate domain list
-  generateDomainList: true
+  generateDomainList: true,
+
+  // Safety limits, in percent
+  maxRuleLossPercent: 10,
+  maxSkippedPercent: 10,
+  approvalFile: 'adblock-filters-list/approved-removals.json'
 };
 
 // Available adblock configurations
@@ -46,98 +54,83 @@ const adblockConfigs: AdblockConfigs = {
   adGuard: adGuardConfig
 };
 
+const listFileName = (name: string): string => `thai-adblock-list-${name.toLowerCase()}.txt`;
+
+/**
+ * Compare the source with the last published rules
+ */
+function guardRuleLoss(rules: string[]): void {
+  // CI compares with the published branch, because a pull request may also change the output files.
+  const baselineFile =
+    process.env['RULE_BASELINE_FILE'] ?? path.join(config.outputDir, listFileName('uBlockOrigin'));
+  if (!fs.existsSync(baselineFile)) {
+    if (process.env['ALLOW_NO_BASELINE'] === '1') {
+      logger.warn('⚠️  Rule-loss guard skipped: ALLOW_NO_BASELINE=1');
+      return;
+    }
+    throw new AdblockGeneratorError(
+      `No published list to compare with: ${baselineFile}. Restore it from Git, or set ALLOW_NO_BASELINE=1 for a first generation.`,
+      'NO_BASELINE'
+    );
+  }
+
+  const approvals: unknown = fs.existsSync(config.approvalFile)
+    ? JSON.parse(fs.readFileSync(config.approvalFile, 'utf8'))
+    : [];
+  const { removed, approvedBecause } = checkRuleLoss(
+    parseList(fs.readFileSync(baselineFile, 'utf8')),
+    rules,
+    config.maxRuleLossPercent,
+    approvals
+  );
+  logger.info(
+    `🛡️  Rules removed since last publication: ${removed}${approvedBecause ? ` (approved: ${approvedBecause})` : ''}`
+  );
+}
+
+/**
+ * Build and check every output in memory
+ */
+function buildOutputs(generator: AdblockGenerator, rules: string[], checks: EngineChecks): GenerationResult[] {
+  const results: GenerationResult[] = [];
+  for (const [name, enabled] of Object.entries(config.enabledAdblockers)) {
+    const adblockConfig = adblockConfigs[name];
+    if (!enabled || !adblockConfig) continue; // validateConfiguration() rejects enabled lists without a config
+    const check = checks[name as keyof EngineChecks];
+    const result = generator.buildAdblockList(rules, adblockConfig, listFileName(name), check);
+    validateOutput(result.fileName, result.content, check, rules, config.maxSkippedPercent);
+    results.push(result);
+  }
+  if (config.generateDomainList) results.push(generator.buildDomainList(rules, 'domains.txt'));
+  return results;
+}
+
 /**
  * Main function to orchestrate the generation process
  */
-async function main(): Promise<void> {
+async function main(checkOnly = process.argv.includes('--check')): Promise<void> {
   try {
     logger.info('🚀 Starting Thai Adblock List Generator...');
     
-    // Validate configuration
+    // Undo an interrupted publish first, so the rule-loss guard compares with a complete list
+    if (!checkOnly && recover(config.outputDir)) {
+      logger.warn('⚠️  Restored the previous lists after an interrupted run');
+    }
     validateConfiguration();
     
-    // Ensure output directory exists
-    if (!fs.existsSync(config.outputDir)) {
-      fs.mkdirSync(config.outputDir, { recursive: true });
-      logger.info(`📁 Created output directory: ${config.outputDir}`);
-    }
-    
-    // Initialize generator
     const generator = new AdblockGenerator(config);
+    const checks = await loadEngineChecks();
+    const rules = generator.loadRules(config.sourceFile, checks);
+    guardRuleLoss(rules);
     
-    // Load rules from source file
-    logger.info(`📖 Loading rules from: ${config.sourceFile}`);
-    const rules = generator.loadRules(config.sourceFile);
-    logger.info(`✅ Loaded ${rules.length} rules`);
-    
-    // Track generation results
-    const results: GenerationResult[] = [];
-    
-    // Generate lists for each enabled adblock
-    for (const [name, enabled] of Object.entries(config.enabledAdblockers)) {
-      if (!enabled) {
-        logger.info(`⏭️  Skipping ${name} (disabled)`);
-        continue;
-      }
-      
-      const adblockConfig = adblockConfigs[name];
-      if (!adblockConfig) {
-        logger.error(`❌ Configuration not found for: ${name}`);
-        continue;
-      }
-      
-      logger.info(`🔧 Generating list for: ${name}`);
-      
-      try {
-        const outputFile = path.join(
-          config.outputDir, 
-          `thai-adblock-list-${name.toLowerCase()}.txt`
-        );
-        
-        const result = await generator.generateAdblockList(
-          rules, 
-          adblockConfig, 
-          outputFile
-        );
-        
-        results.push(result);
-        logger.info(`✅ Generated: ${outputFile}`);
-        logger.info(`   📊 Rules processed: ${result.rulesProcessed}/${result.originalRulesCount}`);
-        
-      } catch (error) {
-        logger.error(`❌ Failed to generate list for ${name}:`);
-        if (error instanceof AdblockGeneratorError) {
-          logger.error(`   Code: ${error.code}`);
-          logger.error(`   Message: ${error.message}`);
-        } else {
-          logger.error(`   ${error}`);
-        }
-      }
-    }
-    
-    // Generate domain list if enabled
-    if (config.generateDomainList) {
-      logger.info('🌐 Generating domain list...');
-      try {
-        const domainFile = path.join(config.outputDir, 'domains.txt');
-        const domainResult = await generator.generateDomainList(rules, domainFile);
-        results.push(domainResult);
-        logger.info(`✅ Generated: ${domainFile}`);
-        logger.info(`   🌐 Domains extracted: ${domainResult.rulesProcessed}`);
-      } catch (error) {
-        logger.error('❌ Failed to generate domain list:');
-        if (error instanceof AdblockGeneratorError) {
-          logger.error(`   Code: ${error.code}`);
-          logger.error(`   Message: ${error.message}`);
-        } else {
-          logger.error(`   ${error}`);
-        }
-      }
-    }
-    
-    // Print summary
+    // Nothing is written until every output has been built and checked
+    const results = buildOutputs(generator, rules, checks);
     printGenerationSummary(results);
-    
+    if (checkOnly) {
+      logger.info('✅ Check passed, nothing was written');
+      return;
+    }
+    publishFiles(config.outputDir, new Map(results.map(({ fileName, content }) => [fileName, content])));
     logger.info('🎉 Thai Adblock List generation completed!');
     
   } catch (error) {
@@ -209,10 +202,9 @@ function printGenerationSummary(results: GenerationResult[]): void {
   let totalProcessedRules = 0;
   
   for (const result of results) {
-    const fileName = path.basename(result.outputPath);
     const efficiency = ((result.rulesProcessed / result.originalRulesCount) * 100).toFixed(1);
     
-    logger.info(`📄 ${fileName}`);
+    logger.info(`📄 ${result.fileName}`);
     logger.info(`   Original rules: ${result.originalRulesCount.toLocaleString()}`);
     logger.info(`   Processed rules: ${result.rulesProcessed.toLocaleString()}`);
     logger.info(`   Efficiency: ${efficiency}%`);

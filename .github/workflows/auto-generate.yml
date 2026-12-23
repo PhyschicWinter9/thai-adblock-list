@@ -4,9 +4,12 @@ name: Auto-Generate Lists
 on:
   push:
     paths:
-      - "adblock-filters-list/adblock-filters-list.txt"
-    branches: [main, develop]
+      - "adblock-filters-list/**"
+    branches: [main]
   workflow_dispatch: # สำหรับรันด้วยตนเอง
+
+concurrency:
+  group: auto-generate
 
 jobs:
   generate:
@@ -32,8 +35,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build project
-        run: npm run build
+      - name: Test
+        run: npm test
+
+      # Bulk rule removals must be approved in adblock-filters-list/approved-removals.json
+      - name: Get the last published list
+        env:
+          BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
+        run: |
+          git show "$BASE:subscription/thai-adblock-list-ublockorigin.txt" > "$RUNNER_TEMP/published.txt"
+          echo "RULE_BASELINE_FILE=$RUNNER_TEMP/published.txt" >> "$GITHUB_ENV"
 
       - name: Generate subscription files
         run: npm run generate

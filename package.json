@@ -8,8 +8,8 @@
     "start": "npm run build && node dist/index.js",
     "dev": "ts-node src/index.ts",
     "generate": "npm run start",
-    "test": "npm run build && node dist/test/test.js",
-    "test:dev": "ts-node src/test/test.ts",
+    "validate": "npm run build && node dist/index.js --check",
+    "test": "npm run build && node --test \"dist/test/*.test.js\"",
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
     "clean": "rm -rf dist subscription/*",
@@ -47,11 +47,24 @@
     "npm-check-updates": "^23.0.0"
   },
   "devDependencies": {
+    "@adguard/agtree": "4.4.0",
+    "@adguard/tsurlfilter": "6.1.0",
     "@eslint/js": "^10.0.1",
+    "@gorhill/ubo-core": "0.1.30",
     "@types/node": "^25.6.0",
+    "adblockpluscore": "0.11.1",
     "eslint": "^10.8.0",
+    "tldts": "7.6.10",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.65.0"
+  },
+  "overrides": {
+    "adblockpluscore": {
+      "tar": ">=8.0.2"
+    }
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

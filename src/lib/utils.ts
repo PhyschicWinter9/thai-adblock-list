@@ -1,7 +1,6 @@
 import {
   DateFormat,
   RuleType,
-  ValidationResult,
   DomainExtractionOptions,
   AdblockGeneratorError
 } from '../types/index.js';
@@ -92,50 +91,6 @@ function shouldIncludeDomain(domain: string, excludeWildcards: boolean): boolean
     return false;
   }
   return domain.length > 0;
-}
-
-/**
- * Validate and clean rules
- */
-export function validateRules(rules: string[]): ValidationResult {
-  const validRules: string[] = [];
-  const errors: string[] = [];
-  const warnings: string[] = [];
-  
-  for (let i = 0; i < rules.length; i++) {
-    const rule = rules[i];
-    
-    // Skip empty lines
-    if (!rule || rule.trim() === '') {
-      continue;
-    }
-    
-    try {
-      // Basic validation
-      const normalizedRule = normalizeRule(rule);
-      
-      // Check for common issues
-      if (normalizedRule.length > 8000) {
-        warnings.push(`Line ${i + 1}: Rule is very long (${normalizedRule.length} characters)`);
-      }
-      
-      // Check for malformed rules
-      if (normalizedRule.includes('##') && normalizedRule.includes('#@#')) {
-        warnings.push(`Line ${i + 1}: Rule contains both hiding and exception syntax`);
-      }
-      
-      validRules.push(normalizedRule);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      errors.push(`Line ${i + 1}: ${errorMessage}`);
-    }
-  }
-  
-  return {
-    validRules,
-    errors,
-    warnings
-  };
 }
 
 /**

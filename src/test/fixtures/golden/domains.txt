@@ -1,0 +1,15 @@
+[Domain List]
+! Created: DD-MM-YYYY
+! Homepage: https://github.com/PhyschicWinter9/thai-adblock-list
+! Total domains: 7
+!
+! This list contains the unique domains from the adblock rules.
+!
+!
+ads.example.com
+ads2.example.com
+example.com
+example.org
+media.example.com
+popup.example.net
+sub.example.net

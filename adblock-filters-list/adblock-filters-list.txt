@@ -1,6 +1,4 @@
 ! Blocks the redirect and casino domains
-||shorturl.asia^
-||cutt.ly^
 ||joker123zone.com^
 ||income88.com^
 ||sbobetone.co^
@@ -57,8 +55,7 @@ www.xn--12c1b0bn3a2kk.com###myModal
 koyso.com##.notranslate > iframe
 koyso.com##.notranslate
 koyso.com##html > div
-koyso.com^
-koyso.com^$popup
+||koyso.com^$popup
 
 
 ! Apr 25, 2026 https://www.xn--12c1b0bn3a2kk.com
@@ -77,7 +74,7 @@ mawtoload.com##+js(no-window-open-if)
 mawtoload.com##+js(aopr, document.onclick)
 
 ! Generic - znid ad network overlay (cross-domain)
-##div[znid][style*="z-index: 2147483647"]:remove()
+##div[znid][style*="z-index: 2147483647"]
 
 ! Apr 25, 2026 https://www.esgameservers.com
 www.esgameservers.com##.elementor-section-height-default.elementor-section-boxed.elementor-element-4129fada.elementor-element.elementor-top-section.elementor-section
@@ -159,8 +156,8 @@ madaboutmoviez.com##.elementor-element-e10852b.elementor-element.elementor-top-c
 www.stream1689.com###adPopup
 
 ! Apr 26, 2026 https://9nung.com
-9.9nung.com.com##.adsnon-zone
-9.9nung.com.com##div.p1lop8hd969xh:nth-of-type(5)
+9.9nung.com##.adsnon-zone
+9.9nung.com##div.p1lop8hd969xh:nth-of-type(5)
 
 ! Apr 27, 2026 https://anime-hit.com
 anime-hit.com##.px-0.ad_head.pp.m-0.row
@@ -276,7 +273,6 @@ manga168x.com##.md\:py-4.py-3.px-4.mx-auto.container
 
 ! Oct 4, 2026 https://www.037hd-movie.com
 www.037hd-movie.com###ads-index
-www.037hd-movie.com.com###ads-index
 www.037hd-movie.com###ads-popup
 www.037hd-movie.com###ads-sidebar
 www.037hd-movie.com###ads-single
@@ -336,7 +332,7 @@ www.24hd.media##.elementor-widget-image.elementor-widget.elementor-element-905ff
 ||www.24hd.media/wp-content/uploads/2025/06/W772-x-H200*$image
 ||www.24hd.media/wp-content/uploads/2025/06/W200-X-H580*$image
 ||www.24hd.media/wp-content/uploads/2025/06/W200-X-H580*$image
-www.24hd.mediat##.e-child.e-con.e-flex.e-con-full.elementor-element-ba0eb35.elementor-element
+www.24hd.media##.e-child.e-con.e-flex.e-con-full.elementor-element-ba0eb35.elementor-element
 ||www.24hd.media/wp-content/uploads/2025/06/W200-x-H270.jp*$image
 ||www.24hd.media/wp-content/uploads/2025/06/*-animated-*.webp$image
 ||www.24hd.media/wp-content/uploads/2026/08/*.gif$image
@@ -352,7 +348,6 @@ www.24hd.media##.elementor-widget-image.elementor-widget.elementor-element-ff72d
 ! Oct 4, 2026 https://suba-anime.com1112hdss1112hdss
 
 ! Oct 4, 2026 https://suba-anime.com
-suba-anime.com##.jw-reset.jw-video
 
 ! Oct 4, 2026 https://1112hdc.com
 1112hdc.com##.vipx-link
@@ -408,7 +403,7 @@ nanamovies.co##[href^="https://www.jbo082.com/th/QRP/"]
 nanamovies.co##[href="https://record.income88.com/_U5U-RXZ9Q6stlCf1B-F0h2Nd7ZgqdRLk/1/"]
 nanamovies.co##.nomargin.film-details.center > [href="/%e0%b8%95%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b9%88%e0%b8%ad%e0%b8%a5%e0%b8%87%e0%b9%82%e0%b8%86%e0%b8%a9%e0%b8%93%e0%b8%b2/"]
 nanamovies.co##a[rel="sponsored nofollow"]
-||cdn.nanamovies.co*.gif$image,domain=nanamovies.org
+||cdn.nanamovies.co*.gif$image,domain=nanamovies.co
 ||googleusercontent.com/profile/picture/*$image,domain=nanamovies.org
 nanamovies.co##.film-sag > [href="/%e0%b8%95%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b9%88%e0%b8%ad%e0%b8%a5%e0%b8%87%e0%b9%82%e0%b8%86%e0%b8%a9%e0%b8%93%e0%b8%b2/"]
 nanamovies.co##[href="https://discord.gg/XG6D82APUJ"]

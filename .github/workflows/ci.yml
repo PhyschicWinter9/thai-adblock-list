@@ -3,15 +3,21 @@ name: CI
 # รันเมื่อมี PR หรือการเปลี่ยนแปลงโค้ด (ไม่ใช่ไฟล์ subscription)
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, dev]
   push:
-    branches: [main, develop]
+    branches: [main, dev]
     paths:
       - "src/**"
+      - "adblock-filters-list/**"
+      - ".github/workflows/**"
       - "package.json"
+      - "package-lock.json"
       - "tsconfig.json"
       - "eslint.config.js"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -21,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -43,26 +51,13 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Test generation (with sample data)
+      # Compare with the published list, because a change may also edit subscription/
+      - name: Get the last published list
+        env:
+          BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
         run: |
-          # Generate sample data
-          mkdir -p adblock-filters-list
-          cat > adblock-filters-list/adblock-filters-list.txt << 'EOF'
-          ! Test adblock rules
-          ||example.com^
-          example.com##.ad
-          @@||example.com/allowed^
-          ||test.com$script
-          test.com##.banner
-          EOF
+          git show "$BASE:subscription/thai-adblock-list-ublockorigin.txt" > "$RUNNER_TEMP/published.txt"
+          echo "RULE_BASELINE_FILE=$RUNNER_TEMP/published.txt" >> "$GITHUB_ENV"
 
-          # Test generation script
-          npm run generate
-
-          # ตรวจสอบว่าไฟล์ถูกสร้าง
-          test -f subscription/thai-adblock-list-ublockorigin.txt
-          test -f subscription/thai-adblock-list-adblockplus.txt
-          test -f subscription/thai-adblock-list-adguard.txt
-          test -f subscription/domains.txt
-
-          echo "✅ Generation test ผ่าน!"
+      - name: Validate the real filter list
+        run: npm run validate

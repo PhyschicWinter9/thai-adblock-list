@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import { APPROVAL, OUTPUTS, ROOT, SOURCE, Workspace, readText } from './helpers.js';
+
+const FIXTURE = readText(`${ROOT}/src/test/fixtures/source.txt`);
+const without = (count: number): string =>
+  FIXTURE.split('\n').filter((line) => !/^example\.org##/.test(line) || count-- <= 0).join('\n');
+
+let workspace: Workspace;
+let published: Record<string, string>;
+
+beforeEach(() => {
+  workspace = new Workspace(FIXTURE);
+  published = workspace.seed();
+});
+afterEach(() => workspace.remove());
+
+const assertUnchanged = (): void => {
+  assert.deepEqual(workspace.outputs(), published);
+  assert.equal(fs.existsSync(workspace.path('subscription.txn')), false, 'staging folder left behind');
+};
+
+describe('golden output', () => {
+  for (const name of OUTPUTS) {
+    it(name, () => {
+      const stable = (published[name] ?? '')
+        .replace(/^(! Version: [\d.]+-)\d{8}$/m, '$1DDMMYYYY')
+        .replace(/^(! (?:Last modified|Created): )[\d-]{10}$/m, '$1DD-MM-YYYY');
+      const golden = `${ROOT}/src/test/fixtures/golden/${name}`;
+      if (process.env['UPDATE_GOLDEN']) fs.writeFileSync(golden, stable);
+      assert.equal(stable, readText(golden));
+    });
+  }
+  it('is identical when generated twice', () => {
+    assert.equal(workspace.run().code, 0);
+    assertUnchanged();
+  });
+});
+
+describe('invalid source exits non-zero and keeps published files', () => {
+  const cases: Record<string, string | Buffer> = {
+    'empty file': '',
+    'whitespace only': ' \n\n',
+    'comments only': '! nothing here\n! still nothing\n',
+    'HTML error page': '<!DOCTYPE html>\n<html><body>404 not found</body></html>\n',
+    'plain-text error': '404: Not Found',
+    'conflict markers': `<<<<<<< HEAD\n${FIXTURE}\n=======\n${FIXTURE}\n>>>>>>> dev\n`,
+    'invalid selector': `${FIXTURE}\nexample.com##div[\n`,
+    'malformed domain': `${FIXTURE}\n||bad domain^\n`,
+    'unknown modifier': `${FIXTURE}\n||example.com^$nosuch\n`,
+    'UTF-16': Buffer.from(FIXTURE, 'utf16le'),
+    'invalid UTF-8': Buffer.concat([Buffer.from(FIXTURE), Buffer.from([0x21, 0xff, 0xfe, 0x0a])]),
+    'truncated file': FIXTURE.slice(0, 150),
+  };
+  for (const [name, content] of Object.entries(cases)) {
+    it(name, () => {
+      workspace.write(SOURCE, content);
+      assert.notEqual(workspace.run().code, 0);
+      assertUnchanged();
+    });
+  }
+  it('missing file', () => {
+    fs.rmSync(workspace.path(SOURCE));
+    assert.notEqual(workspace.run().code, 0);
+    assertUnchanged();
+  });
+});
+
+describe('partial generation failure', () => {
+  for (const name of OUTPUTS) {
+    it(`leaves every other file unchanged when ${name} cannot be replaced`, () => {
+      const target = workspace.path(`subscription/${name}`);
+      fs.rmSync(target);
+      fs.mkdirSync(target);
+      workspace.write(SOURCE, `${FIXTURE}\nexample.com##.new-ad\n`);
+      // An explicit baseline makes sure the write itself is what fails.
+      workspace.write('baseline.txt', published[OUTPUTS[0] ?? ''] ?? '');
+      assert.notEqual(workspace.run({ RULE_BASELINE_FILE: 'baseline.txt' }).code, 0);
+      for (const other of OUTPUTS.filter((o) => o !== name)) {
+        assert.equal(fs.readFileSync(workspace.path(`subscription/${other}`), 'utf8'), published[other]);
+      }
+    });
+  }
+});
+
+describe('bulk rule-loss guard', () => {
+  it('allows small removals', () => {
+    workspace.write(SOURCE, without(1));
+    assert.equal(workspace.run().code, 0);
+  });
+
+  it('rejects an unapproved bulk removal', () => {
+    workspace.write(SOURCE, without(4));
+    const { code, log } = workspace.run();
+    assert.notEqual(code, 0);
+    assert.match(log, /RULE_LOSS/);
+    assertUnchanged();
+  });
+
+  it('counts rewritten rules as removed even when the total stays the same', () => {
+    workspace.write(SOURCE, FIXTURE.replace(/^example\.org##/gm, 'example.net##'));
+    assert.notEqual(workspace.run().code, 0);
+    assertUnchanged();
+  });
+
+  it('accepts the approval printed in the error, for that removal only', () => {
+    workspace.write(SOURCE, without(4));
+    const digest = /"digest": "([0-9a-f]{64})"/.exec(workspace.run().log)?.[1];
+    assert.ok(digest, 'the error must print the digest to approve');
+
+    workspace.write(APPROVAL, JSON.stringify([{ digest, reason: '' }]));
+    assert.notEqual(workspace.run().code, 0, 'an approval needs a reason');
+
+    workspace.write(APPROVAL, JSON.stringify([{ digest, reason: 'sites closed' }]));
+    workspace.write(SOURCE, without(4).replace('||ads.example.com^\n', ''));
+    assert.notEqual(workspace.run().code, 0, 'a different removal needs its own approval');
+    assertUnchanged();
+
+    workspace.write(SOURCE, without(4));
+    assert.equal(workspace.run().code, 0);
+  });
+
+  it('fails when there is nothing to compare with', () => {
+    fs.rmSync(workspace.path('subscription'), { recursive: true });
+    const { code, log } = workspace.run();
+    assert.notEqual(code, 0);
+    assert.match(log, /NO_BASELINE/);
+  });
+});
+
+describe('--check', () => {
+  it('validates without writing', () => {
+    workspace.write(SOURCE, `${FIXTURE}\nexample.com##.new-ad\n`);
+    assert.equal(workspace.run({}, ['--check']).code, 0);
+    assertUnchanged();
+  });
+  it('fails on invalid rules', () => {
+    workspace.write(SOURCE, `${FIXTURE}\nexample.com##div[\n`);
+    assert.notEqual(workspace.run({}, ['--check']).code, 0);
+  });
+});

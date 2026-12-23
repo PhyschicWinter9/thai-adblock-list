@@ -28,9 +28,13 @@ To utilize the Thai Adblock List, you can follow these steps:
 
 3. Visit the settings or options of your adblocker extension and locate the section for adding custom adblock lists.
 
-4. Add the following URL as a custom adblock list:
+4. Add the URL for your adblocker as a custom adblock list:
 
-   [Thai Adblock List RAW](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt)
+   - uBlock Origin: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-ublockorigin.txt
+   - Adblock Plus: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adblockplus.txt
+   - AdGuard: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adguard.txt
+
+   The old [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) link still works, but it no longer gets new rules. If you use it, switch to one of the links above.
 
 5. Save the settings and reload the pages you visit to start enjoying an ad-free browsing experience.
 
@@ -92,7 +96,7 @@ To maintain and update filters effectively while keeping the repository clean an
 
 **1. Use Comments in Filter File**
 
-Organize your filters using section comments in `thai-adblock-list.txt`:
+Organize your filters using section comments in `adblock-filters-list/adblock-filters-list.txt`. Do not edit the generated files in `subscription/`. Run `npm run validate` to check your changes:
 
 ```
 ! ===== Section 1: General Thai sites =====
