@@ -9,6 +9,7 @@ type FileSystem = Pick<
 >;
 
 interface JournalEntry {
+  /** Path relative to the output folder; the last part must be unique within one publish */
   name: string;
   existed: boolean;
 }
@@ -28,6 +29,8 @@ function retry(step: () => void): void {
 
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 const stagingDir = (outputDir: string): string => `${outputDir}.txn`;
+const staged = (staging: string, name: string, suffix: string): string =>
+  path.join(staging, `${path.basename(name)}.${suffix}`);
 
 function writeDurably(fs: FileSystem, file: string, content: string): void {
   fs.writeFileSync(file, content, 'utf8');
@@ -51,8 +54,8 @@ export function recover(outputDir: string, fs: FileSystem = nodeFs): boolean {
     for (const { name, existed } of JSON.parse(fs.readFileSync(journal, 'utf8')) as JournalEntry[]) {
       const target = path.join(outputDir, name);
       if (existed) {
-        const restored = path.join(staging, `${name}.restore`);
-        retry(() => fs.copyFileSync(path.join(staging, `${name}.old`), restored));
+        const restored = staged(staging, name, 'restore');
+        retry(() => fs.copyFileSync(staged(staging, name, 'old'), restored));
         retry(() => fs.renameSync(restored, target));
       } else {
         retry(() => fs.rmSync(target, { force: true }));
@@ -84,8 +87,8 @@ export function publishFiles(outputDir: string, files: Map<string, string>, fs: 
     for (const [name, content] of files) {
       const target = path.join(outputDir, name);
       const existed = fs.existsSync(target);
-      writeDurably(fs, path.join(staging, `${name}.new`), content);
-      if (existed) fs.copyFileSync(target, path.join(staging, `${name}.old`));
+      writeDurably(fs, staged(staging, name, 'new'), content);
+      if (existed) fs.copyFileSync(target, staged(staging, name, 'old'));
       entries.push({ name, existed });
     }
     // From here on the journal tells recover() what to undo.
@@ -93,7 +96,7 @@ export function publishFiles(outputDir: string, files: Map<string, string>, fs: 
     retry(() => fs.renameSync(`${journal}.tmp`, journal));
 
     for (const { name } of entries) {
-      retry(() => fs.renameSync(path.join(staging, `${name}.new`), path.join(outputDir, name)));
+      retry(() => fs.renameSync(staged(staging, name, 'new'), path.join(outputDir, name)));
     }
     retry(() => fs.rmSync(journal)); // Commit point: without a journal there is nothing to undo.
   } catch (error) {

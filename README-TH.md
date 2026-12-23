@@ -36,7 +36,7 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
    - Adblock Plus: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adblockplus.txt
    - AdGuard: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adguard.txt
 
-   ลิงก์เดิม [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) ยังใช้งานได้ แต่จะไม่มีการเพิ่มกฎใหม่แล้ว หากคุณใช้ลิงก์นี้อยู่ โปรดเปลี่ยนไปใช้ลิงก์ด้านบน
+   ลิงก์เดิม [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) ยังใช้งานได้ และตอนนี้ให้รายการเดียวกับ Adblock Plus หากใช้ uBlock Origin หรือ AdGuard โปรดใช้ลิงก์ด้านบนเพื่อรับกฎครบทุกข้อ
 
 5. บันทึกการตั้งค่าและโหลดหน้าเว็บที่คุณเข้าชมใหม่เพื่อเริ่มเพลิดเพลินกับประสบการณ์การเรียกดูที่ไม่มีโฆษณา
 
@@ -48,15 +48,6 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
 - อัปเดตอย่างสม่ำเสมอเพื่อรักษาประสิทธิภาพ
 - ใช้งานได้กับส่วนขยายบล็อกโฆษณาหลักๆ (uBlock Origin, Adblock Plus, AdGuard)
 - รองรับทั้งเบราว์เซอร์บนเดสก์ท็อปและมือถือ
-
-### การตรวจสอบความถูกต้อง (Checksums)
-
-เพื่อความสะดวกของคุณ คุณสามารถใช้ข้อมูลตรวจสอบความถูกต้องเหล่านี้เพื่อตรวจสอบความถูกต้องของไฟล์รายการบล็อก:
-
-- SHA-1: cd0864e2bfbeef7ed2c02d03fd3726fe7b30e748 thai-adblock-list.txt
-- MD5: 00cacef56b345aef9dfc08e7fb7a30c2 thai-adblock-list.txt
-
-โปรดทราบว่าข้อมูลตรวจสอบความถูกต้องเป็นวิธีหนึ่งในการตรวจสอบความถูกต้องของไฟล์และให้มั่นใจว่าไฟล์ไม่ได้ถูกแก้ไข
 
 ### การมีส่วนร่วม
 

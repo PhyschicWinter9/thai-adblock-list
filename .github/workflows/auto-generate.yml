@@ -52,7 +52,7 @@ jobs:
       - name: Check if files changed
         id: check
         run: |
-          if git diff --quiet subscription/; then
+          if git diff --quiet subscription/ thai-adblock-list.txt; then
             echo "files_changed=false" >> $GITHUB_OUTPUT
             echo "ไม่มีการเปลี่ยนแปลงในไฟล์ที่ generate"
           else
@@ -73,7 +73,7 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
 
-          git add subscription/
+          git add subscription/ thai-adblock-list.txt
           git commit -m "🤖 Auto-generate subscription files
 
           📊 Updated:

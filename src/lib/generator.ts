@@ -270,8 +270,8 @@ ${adblockConfig.additionalHeader ?? ''}
 ! Homepage: ${this.config.homepage}
 ! Total domains: ${domains.length}
 !
-! This list contains the unique domains from the adblock rules.
-!
+! Inventory of the sites named in the adblock rules.
+! Do NOT use this file as a DNS or hosts blocklist: it includes normal websites.
 !
 `;
 

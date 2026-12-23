@@ -6,11 +6,14 @@ import * as path from 'node:path';
 export const ROOT = path.resolve(__dirname, '../..');
 export const SOURCE = 'adblock-filters-list/adblock-filters-list.txt';
 export const APPROVAL = 'adblock-filters-list/approved-removals.json';
+/** The first public URL. It must keep working for people who subscribed to it. */
+export const LEGACY = '../thai-adblock-list.txt';
 export const OUTPUTS = [
   'thai-adblock-list-ublockorigin.txt',
   'thai-adblock-list-adblockplus.txt',
   'thai-adblock-list-adguard.txt',
   'domains.txt',
+  LEGACY,
 ];
 
 export const readText = (file: string): string => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');

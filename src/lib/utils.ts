@@ -1,7 +1,6 @@
 import {
   DateFormat,
   RuleType,
-  DomainExtractionOptions,
   AdblockGeneratorError
 } from '../types/index.js';
 
@@ -26,71 +25,21 @@ export function formatDate(date: Date, pattern: DateFormat): string {
 }
 
 /**
- * Extract unique domains from adblock rules
+ * Host names a rule names directly. A host cut off by "*" is only a prefix, so it is skipped.
  */
-export function extractDomains(
-  rules: string[],
-  options: DomainExtractionOptions = {}
-): string[] {
-  const {
-    excludeWildcards = true,
-    excludeExceptions = false
-  } = options;
-
-  const domainSet = new Set<string>();
-  
-  for (const rule of rules) {
-    // Skip comments and empty lines
-    if (isComment(rule) || rule.trim() === '') {
-      continue;
-    }
-    
-    // Skip exceptions if requested
-    if (excludeExceptions && rule.startsWith('@@')) {
-      continue;
-    }
-    
-    // Extract domains from network filter rules (||domain.com)
-    if (rule.startsWith('||')) {
-      const domainMatch = rule.match(/^\|\|([^/$^]+)/);
-      if (domainMatch?.[1]) {
-        const domain = domainMatch[1];
-        if (shouldIncludeDomain(domain, excludeWildcards)) {
-          domainSet.add(domain);
-        }
-      }
-    }
-    
-    // Extract domains from element hiding rules (domain.com##)
-    else if (rule.includes('##')) {
-      const parts = rule.split('##');
-      const domainPart = parts[0];
-      if (domainPart && !domainPart.startsWith('!')) {
-        const domains = domainPart.split(',');
-        for (const domain of domains) {
-          const cleanDomain = domain.trim();
-          if (cleanDomain && shouldIncludeDomain(cleanDomain, excludeWildcards)) {
-            domainSet.add(cleanDomain);
-          }
-        }
-      }
-    }
-  }
-  
-  return Array.from(domainSet).sort();
+export function ruleHosts(rule: string): string[] {
+  const cosmetic = /^([^#]*)#[@?$%]*#/.exec(rule);
+  if (cosmetic) return cosmetic[1] ? cosmetic[1].split(',') : [];
+  const anchored = /^(?:@@)?\|\|([^/^$*|?:]*)(.?)/.exec(rule);
+  return anchored && anchored[2] !== '*' ? [anchored[1] ?? ''] : [];
 }
 
 /**
- * Helper function to determine if a domain should be included
+ * Extract unique domains from adblock rules
  */
-function shouldIncludeDomain(domain: string, excludeWildcards: boolean): boolean {
-  if (excludeWildcards && domain.includes('*')) {
-    return false;
-  }
-  if (domain.includes('~')) {
-    return false;
-  }
-  return domain.length > 0;
+export function extractDomains(rules: string[]): string[] {
+  const hosts = rules.filter(rule => !isComment(rule)).flatMap(ruleHosts).map(host => host.trim());
+  return removeDuplicates(hosts.filter(host => host !== '' && !/[*~]/.test(host))).sort();
 }
 
 /**

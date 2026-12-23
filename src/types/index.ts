@@ -149,15 +149,6 @@ export interface ValidationResult {
 }
 
 /**
- * Domain extraction options
- */
-export interface DomainExtractionOptions {
-  includeSubdomains?: boolean;
-  excludeWildcards?: boolean;
-  excludeExceptions?: boolean;
-}
-
-/**
  * Generation result interface
  */
 export interface GenerationResult {

@@ -2,9 +2,8 @@ import { createHash } from 'node:crypto';
 import { Filter } from 'adblockpluscore/lib/filterClasses.js';
 import { parse as parseHost } from 'tldts';
 import { AdblockGeneratorError, EngineCheck, EngineChecks, ValidationResult } from '../types/index.js';
-import { isComment, normalizeRule } from './utils.js';
+import { isComment, normalizeRule, ruleHosts } from './utils.js';
 
-const COSMETIC = /^([^#]*)#[@?$%]*#/;
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /**
@@ -79,14 +78,10 @@ function hostError(host: string): string | null {
   return null;
 }
 
-/** Host names a rule depends on. A host cut off by "*" is only a prefix, so it is skipped. */
+/** Every host a rule depends on, including its domain= limits */
 function hostsOf(rule: string): string[] {
-  const cosmetic = COSMETIC.exec(rule);
-  if (cosmetic) return cosmetic[1] ? cosmetic[1].split(',') : [];
-  const anchored = /^(?:@@)?\|\|([^/^$*|?:]*)(.?)/.exec(rule);
-  const hosts = anchored && anchored[2] !== '*' ? [anchored[1] ?? ''] : [];
-  const scoped = /[$,](?:domain|from|to|denyallow)=([^,]+)/.exec(rule);
-  return hosts.concat(scoped?.[1]?.split('|') ?? []);
+  const scoped = /#[@?$%]*#/.test(rule) ? null : /[$,](?:domain|from|to|denyallow)=([^,]+)/.exec(rule);
+  return ruleHosts(rule).concat(scoped?.[1]?.split('|') ?? []);
 }
 
 function ruleError(rule: string, checks: EngineChecks): string | null {

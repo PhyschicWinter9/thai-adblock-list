@@ -34,7 +34,7 @@ To utilize the Thai Adblock List, you can follow these steps:
    - Adblock Plus: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adblockplus.txt
    - AdGuard: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adguard.txt
 
-   The old [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) link still works, but it no longer gets new rules. If you use it, switch to one of the links above.
+   The old [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) link still works and now serves the Adblock Plus list. With uBlock Origin or AdGuard, use the links above to get every rule.
 
 5. Save the settings and reload the pages you visit to start enjoying an ad-free browsing experience.
 
@@ -46,15 +46,6 @@ To utilize the Thai Adblock List, you can follow these steps:
 - Regular updates to maintain effectiveness
 - Compatible with major adblocker extensions (uBlock Origin, Adblock Plus, AdGuard)
 - Support for both desktop and mobile browsers
-
-### Checksums
-
-For your convenience, you can use these checksums to verify the integrity of the adblock list file:
-
-- SHA-1: cd0864e2bfbeef7ed2c02d03fd3726fe7b30e748 thai-adblock-list.txt
-- MD5: 00cacef56b345aef9dfc08e7fb7a30c2 thai-adblock-list.txt
-
-Please note that checksums are a way to verify file integrity and ensure that the file has not been tampered with.
 
 ### Contributing
 

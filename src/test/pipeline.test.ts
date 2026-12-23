@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { APPROVAL, OUTPUTS, ROOT, SOURCE, Workspace, readText } from './helpers.js';
+import { extractDomains } from '../lib/utils.js';
+import { APPROVAL, LEGACY, OUTPUTS, ROOT, SOURCE, Workspace, readText } from './helpers.js';
 
 const FIXTURE = readText(`${ROOT}/src/test/fixtures/source.txt`);
 const without = (count: number): string =>
@@ -22,7 +24,7 @@ const assertUnchanged = (): void => {
 };
 
 describe('golden output', () => {
-  for (const name of OUTPUTS) {
+  for (const name of OUTPUTS.filter((output) => output !== LEGACY)) {
     it(name, () => {
       const stable = (published[name] ?? '')
         .replace(/^(! Version: [\d.]+-)\d{8}$/m, '$1DDMMYYYY')
@@ -81,6 +83,56 @@ describe('partial generation failure', () => {
         assert.equal(fs.readFileSync(workspace.path(`subscription/${other}`), 'utf8'), published[other]);
       }
     });
+  }
+});
+
+describe('subscription URLs', () => {
+  it('serves the Adblock Plus list at the legacy URL', () => {
+    assert.equal(published[LEGACY], published['thai-adblock-list-adblockplus.txt']);
+  });
+
+  it('replaces an outdated legacy file', () => {
+    workspace.write('thai-adblock-list.txt', '[Adblock Plus 3.18]\n||old.example.com^\n');
+    assert.equal(workspace.run().code, 0);
+    assertUnchanged();
+  });
+
+  for (const readme of ['README.md', 'README-TH.md']) {
+    it(`${readme} links only to generated lists`, () => {
+      const links = [...readText(`${ROOT}/${readme}`).matchAll(/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/main\/([^\s)]+)/g)];
+      assert.ok(links.length >= 4);
+      const generated = OUTPUTS.map((name) => path.posix.join('subscription', name));
+      for (const [, file] of links) assert.ok(generated.includes(file ?? ''), file);
+    });
+  }
+});
+
+describe('domains.txt', () => {
+  it('warns against use as a DNS blocklist', () => {
+    assert.match(published['domains.txt'] ?? '', /^! Do NOT use this file as a DNS or hosts blocklist/m);
+  });
+
+  const cases: Record<string, string[]> = {
+    '||a.com^$script': ['a.com'],
+    '||a.com/path/x.gif': ['a.com'],
+    '||a.com|': ['a.com'],
+    '||a.com?x=1': ['a.com'],
+    '||a.com:8080^': ['a.com'],
+    '@@||a.com^': ['a.com'],
+    '||cdn.a.co*.gif$image': [],
+    '||*.a.com^': [],
+    'a.com,b.com##.ad': ['a.com', 'b.com'],
+    'a.com,~b.a.com##.ad': ['a.com'],
+    'a.com#@#.ad': ['a.com'],
+    'a.com#?#.ad:-abp-has(.x)': ['a.com'],
+    'a.com##+js(aopr, x)': ['a.com'],
+    'a.*##.ad': [],
+    '##.ad': [],
+    '! ||a.com^': [],
+    '/ads/banner.js': [],
+  };
+  for (const [rule, domains] of Object.entries(cases)) {
+    it(`${rule} -> ${domains.join(', ') || 'nothing'}`, () => assert.deepEqual(extractDomains([rule]), domains));
   }
 });
 
