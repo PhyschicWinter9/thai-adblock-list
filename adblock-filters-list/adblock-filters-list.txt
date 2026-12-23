@@ -10,7 +10,6 @@
 ||upfastfile88.com^$media
 ||bbaann.com^$media
 ||123wows.com^$media
-||cdend.com^$media
 ||cdend.com^$media,xmlhttprequest
 ||2499hd.com^$media
 ||n2j9y0x0.bxcdn.net^$media
@@ -77,7 +76,6 @@ mawtoload.com##+js(aopr, document.onclick)
 ##div[znid][style*="z-index: 2147483647"]
 
 ! Apr 25, 2026 https://www.esgameservers.com
-www.esgameservers.com##.elementor-section-height-default.elementor-section-boxed.elementor-element-4129fada.elementor-element.elementor-top-section.elementor-section
 www.esgameservers.com##.elementor-location-footer.elementor-18.elementor
 www.esgameservers.com##.elementor-widget-image.elementor-widget.elementor-element-eed4639.elementor-element > .elementor-widget-container
 
@@ -122,7 +120,6 @@ www.anime-masterx.com##div#slider-b.banner-close > p
 www.anime-masterx.com##.col-md-12 > center > p
 
 ! Apr 25, 2026 https://www.suba-anime.com
-www.suba-anime.com##.figure02
 www.suba-anime.com###light
 
 ! Apr 25, 2026 https://www.anime-zuzu.com
@@ -184,9 +181,6 @@ meseries.co##div.sidebar:nth-of-type(3)
 ! Apr 27, 2026 https://abysscdn.com
 abysscdn.com###overlay
 
-! Apr 27, 2026 https://es6-features.org
-es6-features.org##.banner-grid
-
 ! Apr 27, 2026 https://seriesindy.com
 seriesindy.com##.img-responsive
 seriesindy.com##.kosana.sdtrue
@@ -197,9 +191,7 @@ www.upgamepc.com###google-anno-sa
 www.upgamepc.com##.widget-content .adsbygoogle
 www.upgamepc.com##ins.adsbygoogle-noablate.adsbygoogle:nth-of-type(2)
 www.upgamepc.com##.hentry.bar.post > .adsbygoogle
-www.upgamepc.com##.hentry.bar.post > div > .ap_container.google-auto-placed
 www.upgamepc.com##.share-box > .adsbygoogle
-www.upgamepc.com##.hentry.bar.post > .ap_container.google-auto-placed
 www.upgamepc.com##.google-auto-placed
 
 ! Apr 27, 2026 https://www.up-manga.com
@@ -262,12 +254,8 @@ www.baan-series.org###before-player-ads > center > .custom-html-widget.textwidge
 ||madaboutmoviez.com/wp-content/uploads/pt.mp4$media
 ||madaboutmoviez.com/wp-content/uploads/uprettypart2.mp4$media
 
-! Jul 19, 2026 https://9.9nung.com
-9.9nung.com###contenedor > .adsnon-zone
-9.9nung.com##.nx-story-text > aside.adsnon-zone
-9.9nung.com##.nx-col-main > .adsnon-zone
-
 ! Jul 19, 2026 https://manga168x.com
+manga168x.com##.banner-grid
 manga168x.com##.md\:py-6.py-4.gap-4.justify-center.flex-wrap.flex
 manga168x.com##.md\:py-4.py-3.px-4.mx-auto.container
 
@@ -325,12 +313,10 @@ www.seriedayz.com##.adl
 ! Oct 4, 2026 https://www.24hd.media
 www.24hd.media##.elementor-widget-image.elementor-widget.elementor-element-f51255d.elementor-element
 ||www.24hd.media/wp-content/uploads/2025/06/*.gif$image
-||www.24hd.media/wp-content/uploads/2025/06/*.gif$image
 www.24hd.media##.elementor-widget-image.elementor-widget.elementor-element-981eb22.elementor-element > .elementor-widget-container > [href]
 www.24hd.media##.elementor-widget-image.elementor-widget.elementor-element-21c1940.elementor-element > .elementor-widget-container > [href]
 www.24hd.media##.elementor-widget-image.elementor-widget.elementor-element-905ff1d.elementor-element > .elementor-widget-container > [href]
 ||www.24hd.media/wp-content/uploads/2025/06/W772-x-H200*$image
-||www.24hd.media/wp-content/uploads/2025/06/W200-X-H580*$image
 ||www.24hd.media/wp-content/uploads/2025/06/W200-X-H580*$image
 www.24hd.media##.e-child.e-con.e-flex.e-con-full.elementor-element-ba0eb35.elementor-element
 ||www.24hd.media/wp-content/uploads/2025/06/W200-x-H270.jp*$image

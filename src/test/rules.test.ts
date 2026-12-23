@@ -125,6 +125,36 @@ describe('legacy subscription from the real source', () => {
   });
 });
 
+/** RULE-3: [removed rule, the rule that already does its work] */
+const COVERED: [string, string][] = [
+  ['||cdend.com^$media', '||cdend.com^$media,xmlhttprequest'],
+  ['www.suba-anime.com##.figure02', 'suba-anime.com##.figure02'],
+  [
+    'www.esgameservers.com##.elementor-section-height-default.elementor-section-boxed.elementor-element-4129fada.elementor-element.elementor-top-section.elementor-section',
+    'esgameservers.com##.elementor-section-height-default.elementor-section-boxed.elementor-element-4129fada.elementor-element.elementor-top-section.elementor-section',
+  ],
+  ['www.upgamepc.com##.hentry.bar.post > div > .ap_container.google-auto-placed', 'www.upgamepc.com##.google-auto-placed'],
+  ['www.upgamepc.com##.hentry.bar.post > .ap_container.google-auto-placed', 'www.upgamepc.com##.google-auto-placed'],
+  ['9.9nung.com###contenedor > .adsnon-zone', '9.9nung.com##.adsnon-zone'],
+  ['9.9nung.com##.nx-story-text > aside.adsnon-zone', '9.9nung.com##.adsnon-zone'],
+  ['9.9nung.com##.nx-col-main > .adsnon-zone', '9.9nung.com##.adsnon-zone'],
+];
+
+describe('redundant rules (RULE-3)', () => {
+  it('has no repeated rule in the source', () => {
+    const rules = rulesOf(readText(`${ROOT}/${SOURCE}`)).map((rule) => rule.trim());
+    assert.deepEqual(rules.filter((rule, index) => rules.indexOf(rule) !== index), []);
+  });
+  it('drops only rules whose covering rule is still published', () => {
+    for (const [name, rules] of Object.entries(lists)) {
+      for (const [removed, covering] of COVERED) {
+        assert.ok(!rules.includes(removed), `${name}: ${removed}`);
+        assert.ok(rules.includes(covering), `${name}: ${covering}`);
+      }
+    }
+  });
+});
+
 describe('cosmetic rules', () => {
   it('never hides the JW Player video element (FP-3)', () => {
     // JW Player sets className = 'jw-video jw-reset' on its main <video>.
@@ -143,5 +173,12 @@ describe('cosmetic rules', () => {
     assert.ok(rules.includes('9.9nung.com##.adsnon-zone'));
     assert.ok(rules.some((rule) => rule.startsWith('www.24hd.media##.e-child.e-con')));
     assert.deepEqual(rules.filter((rule) => /\.com\.com|\.mediat/.test(rule)), []);
+  });
+  it('follows a site that moved to a new domain (RULE-4)', () => {
+    // es6-features.org redirects every path to manga168x.com, so its own rules never run.
+    for (const [name, rules] of Object.entries(lists)) {
+      assert.ok(rules.includes('manga168x.com##.banner-grid'), name);
+      assert.deepEqual(rules.filter((rule) => rule.includes('es6-features.org')), [], name);
+    }
   });
 });

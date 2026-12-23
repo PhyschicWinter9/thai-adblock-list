@@ -41,6 +41,7 @@ To utilize the Thai Adblock List, you can follow these steps:
 
 - Optimized for Thai websites and Thai language content
 - Blocks malicious advertisements including illegal gambling ads
+- Also hides some comment boxes, chat boxes and social media widgets on certain sites
 - Separate lists for uBlock Origin, Adblock Plus and AdGuard, each checked with that adblocker's own filter engine
 
 ### Contributing
