@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,9 +18,10 @@
     <meta property="og:image:alt" content="Thai Adblock List" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Before the first paint, so a saved light theme does not flash dark -->
+    <!-- Before the first paint, so the wrong theme does not flash. The device decides until the visitor chooses -->
     <script>
-      if (localStorage.getItem('thai-adblock-theme') === 'light') document.documentElement.classList.remove('dark')
+      const theme = localStorage.getItem('thai-adblock-theme')
+      if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark')
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

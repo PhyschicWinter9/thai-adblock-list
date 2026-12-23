@@ -9,54 +9,51 @@
     "light": "Use light theme",
     "dark": "Use dark theme",
     "subscribe": "Subscribe",
-    "setup": "Set up by hand",
-    "notes": "Good to know",
-    "contribute": "Contribute"
+    "setup": "Setup guide",
+    "contribute": "Contribute",
+    "language": "Language"
   },
   "hero": {
-    "subtitle": "Clean browsing for Thai websites",
-    "description": "A free filter list for the ad blocker you already use. It hides ads, popups and gambling banners on Thai websites.",
+    "title": "Thai Adblock List",
+    "description": "Hide ads, popups and gambling banners on Thai websites using a free filter list designed for the ad blocker you already use.",
     "cta": "Choose your ad blocker",
     "github": "View on GitHub",
-    "points": [
-      "Written by hand for Thai websites",
-      "Updates by itself once you subscribe",
-      "Works with uBlock Origin, Adblock Plus and AdGuard",
-      "Open source, so anyone can read every rule"
-    ]
+    "hidden": "Ad hidden"
   },
   "subscribe": {
-    "title": "Choose your ad blocker",
-    "intro": "Subscribe opens your ad blocker, which asks you to confirm.",
-    "helpTitle": "Nothing happened?",
-    "help": "The button only works when that ad blocker is installed and turned on in this browser. You can always copy the list link instead and",
-    "helpLink": "add it by hand."
+    "title": "Subscribe to a filter list",
+    "intro": "Choose the list made for your ad blocker. Subscribe opens it and asks you to confirm, then the list updates by itself."
   },
   "card": {
     "about": {
-      "ublock": "Browser extension that works best in Firefox. Gets every rule.",
+      "ublock": "Browser extension for Firefox. Gets every rule. In Chrome, use Adblock Plus or AdGuard instead.",
       "abp": "Browser extension. Leaves out a few advanced rules it does not support.",
       "adguard": "Browser extension and apps. A few rules need its Trusted option."
     },
     "subscribe": "Subscribe",
-    "rules": "Rules",
+    "rules": "rules",
     "updated": "Updated",
     "version": "Version",
-    "loading": "Loading list details…",
-    "loadFailed": "Could not load the list details from GitHub. You can still subscribe.",
+    "loading": "Loading rules…",
+    "loadFailed": "Could not load the list from GitHub. You can still subscribe.",
     "retry": "Try again",
-    "link": "List link",
-    "copy": "Copy",
+    "link": "List URL",
+    "copy": "Copy URL",
     "copied": "Copied",
-    "copyFailed": "The browser did not allow copying. The link is selected, so you can copy it yourself.",
+    "copyFailed": "The browser did not allow copying. The URL is selected, so you can copy it yourself.",
     "download": "Download file",
-    "get": "Get"
+    "get": "Get",
+    "unavailable": "Rule count unavailable",
+    "guide": "Setup guide",
+    "details": "Version, URL and download",
+    "pressed": "Your ad blocker should now ask you to confirm. If nothing opened, check that it is installed and turned on in this browser, or copy the URL and follow the setup guide.",
+    "downloadNote": "A downloaded file does not update by itself."
   },
   "setup": {
-    "title": "Set up by hand",
-    "intro": "First copy the list link for your ad blocker from the section above. Menu names can differ slightly between versions.",
+    "title": "Setup guide",
+    "intro": "Use these steps if Subscribe did not work. Menu names can differ slightly between versions.",
     "extensions": "Browser extensions",
-    "extensionsIntro": "For Firefox, Chrome, Edge and similar browsers on a computer.",
+    "extensionsIntro": "For browsers on a computer. uBlock Origin is no longer in the Chrome store.",
     "apps": "AdGuard apps",
     "appsIntro": "Add the list as a custom filter for ad blocking. Do not add it under DNS protection, where most of its rules do nothing."
   },
@@ -66,7 +63,7 @@
       "steps": [
         "Click the uBlock Origin icon, then the gears icon (Open the dashboard).",
         "Open the Filter lists tab and scroll down to Custom.",
-        "Tick Import… and paste the list link.",
+        "Tick Import… and paste the list URL.",
         "Click Apply changes."
       ]
     },
@@ -76,7 +73,7 @@
         "Click the Adblock Plus icon, then the gear icon.",
         "Open the Advanced tab and scroll down to Filter lists.",
         "Click Add filter list via URL.",
-        "Paste the list link into Filter list URL and confirm."
+        "Paste the list URL into Filter list URL and confirm."
       ]
     },
     "adguard": {
@@ -84,17 +81,16 @@
       "steps": [
         "Click the AdGuard icon, then the gear icon.",
         "Open Filters, then Custom.",
-        "Click Add custom filter, paste the list link and click Next.",
-        "Decide about Trusted (see Good to know below) and confirm.",
+        "Click Add custom filter, paste the list URL and click Next.",
+        "Tick Trusted only if you trust this project: it lets the list run scripts, which a few rules need. Then confirm.",
         "If AdGuard asks for it, turn on Allow user scripts in the browser's extension settings."
       ]
     },
     "brave": {
       "name": "Brave browser",
       "steps": [
-        "Copy the uBlock Origin list link.",
         "Open brave://settings/shields/filters in the address bar.",
-        "Add a custom filter list and paste the link."
+        "Add a custom filter list and paste the URL."
       ]
     },
     "computer": {
@@ -102,7 +98,7 @@
       "steps": [
         "Open the AdGuard settings and find the ad blocking filters.",
         "Windows: click Add a filter. Mac: open Filters and click +.",
-        "Paste the list link and confirm."
+        "Paste the list URL and confirm."
       ]
     },
     "android": {
@@ -110,7 +106,7 @@
       "steps": [
         "Open Settings, then Filtering, then Filters.",
         "Tap Custom filters, then Add custom filter.",
-        "Paste the list link and confirm."
+        "Paste the list URL and confirm."
       ]
     },
     "ios": {
@@ -118,7 +114,7 @@
       "steps": [
         "Tap the shield icon to open Protection, then Safari protection.",
         "Open Filters, then Custom.",
-        "Add a filter, paste the list link and confirm."
+        "Add a filter, paste the list URL and confirm."
       ]
     }
   },
@@ -127,14 +123,6 @@
     "also": {
       "title": "It also hides some page extras",
       "text": "On certain sites, the list also hides comment boxes, chat boxes and social media widgets."
-    },
-    "trusted": {
-      "title": "AdGuard's Trusted option",
-      "text": "AdGuard skips the few rules that run small scripts unless you tick Trusted. That option lets a list run scripts on the pages you visit, so tick it only if you trust this project. All other rules work without it."
-    },
-    "abp": {
-      "title": "Fewer rules in Adblock Plus",
-      "text": "Rules that Adblock Plus cannot use are left out of its list, so a few more ads may get through there."
     },
     "dns": {
       "title": "Not for DNS blockers",
@@ -168,6 +156,7 @@
   "footer": {
     "about": "Thai Adblock List is an independent project. It is not affiliated with uBlock Origin, Adblock Plus, AdGuard or Brave.",
     "madeBy": "Made by RELAXLIKES",
-    "license": "MIT License"
+    "license": "MIT License",
+    "documentation": "Documentation"
   }
 }

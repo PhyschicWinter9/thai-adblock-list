@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/** The script in index.html applies the saved theme before the first paint */
+/** The script in index.html applies the saved theme, or else the device's, before the first paint */
 export function useTheme() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
 

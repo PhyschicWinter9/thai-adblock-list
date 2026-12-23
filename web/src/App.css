@@ -4,38 +4,75 @@
 
 @theme {
   --font-sans: "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
+}
 
-  --color-gray-50: #f9fafb;
-  --color-gray-100: #f3f4f6;
-  --color-gray-200: #e5e7eb;
-  --color-gray-300: #d1d5db;
-  --color-gray-400: #9ca3af;
-  --color-gray-500: #6b7280;
-  --color-gray-600: #4b5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1f2937;
-  --color-gray-900: #111827;
-  --color-gray-950: #030712;
+/* Every theme colour. The names below become classes such as bg-page and text-ink. */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-solid: var(--solid);
+  --color-solid-hover: var(--solid-hover);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
 }
 
 @layer base {
-  html {
+  :root {
     color-scheme: light;
-    scroll-padding-top: 5rem;
+    --page: #fdfdfe;
+    --surface: #ffffff;
+    --tint: #f0f0f8;
+    --line: #d9dae6;
+    --control: #85889e;
+    --ink: #13132b;
+    --muted: #484a63;
+    --accent: #3b2da8;
+    --solid: #3b2da8;
+    --solid-hover: #2d2186;
+    --success: #15703c;
+    --danger: #b3202a;
   }
 
-  html.dark {
+  .dark {
     color-scheme: dark;
+    --page: #0f1120;
+    --surface: #171a2c;
+    --tint: #232740;
+    --line: #2d314c;
+    --control: #72779a;
+    --ink: #f3f4fb;
+    --muted: #b9bdd2;
+    --accent: #aeb0ff;
+    --solid: #5548d9;
+    --solid-hover: #6357e4;
+    --success: #6fd69a;
+    --danger: #ff9a9f;
+  }
+
+  html {
+    /* The header covers the line above a section */
+    scroll-padding-top: 3.875rem;
   }
 
   body {
-    @apply bg-white text-gray-600 dark:bg-gray-900 dark:text-gray-300;
+    @apply bg-page text-muted;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-bold text-balance text-gray-900 dark:text-white;
+    @apply font-bold text-balance text-ink;
+  }
+
+  p,
+  dd {
+    @apply text-pretty;
   }
 
   a,
@@ -45,11 +82,11 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 
   ::selection {
-    @apply bg-blue-600 text-white;
+    @apply bg-solid text-white;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -57,27 +94,32 @@
       scroll-behavior: smooth;
     }
 
-    body {
-      transition: background-color 150ms, color 150ms;
+    details::details-content {
+      opacity: 0;
+      transition: opacity 200ms ease-out;
+    }
+
+    details[open]::details-content {
+      opacity: 1;
     }
   }
 }
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    @apply mx-auto w-[min(100%-2rem,80rem)] sm:w-[min(100%-4rem,80rem)];
   }
 
   .section {
-    @apply border-t border-gray-200 py-16 sm:py-20 dark:border-gray-800;
+    @apply border-t border-line py-14 sm:py-20;
   }
 
   .section-title {
-    @apply text-3xl sm:text-4xl;
+    @apply text-3xl tracking-tight sm:text-4xl [&:lang(th)]:tracking-normal;
   }
 
   .section-intro {
-    @apply mt-3 max-w-2xl text-lg leading-relaxed text-pretty;
+    @apply mt-3 max-w-2xl text-lg leading-relaxed;
   }
 
   .button {
@@ -85,14 +127,14 @@
   }
 
   .button-primary {
-    @apply bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800;
+    @apply bg-solid text-white hover:bg-solid-hover active:translate-y-px;
   }
 
-  .button-secondary {
-    @apply border border-gray-300 text-gray-900 hover:bg-gray-100 active:bg-gray-200 dark:border-gray-700 dark:text-white dark:hover:bg-gray-800 dark:active:bg-gray-700;
+  .button-quiet {
+    @apply font-medium text-ink hover:bg-tint active:translate-y-px;
   }
 
   .link {
-    @apply font-medium text-blue-700 underline decoration-blue-700/40 underline-offset-4 hover:decoration-current dark:text-blue-400 dark:decoration-blue-400/40;
+    @apply font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-current;
   }
 }

@@ -1,8 +1,9 @@
 import { SiAdblockplus, SiAdblockplusHex, SiAdguard, SiAdguardHex, SiUblockorigin, SiUblockoriginHex } from '@icons-pack/react-simple-icons'
-import { Check, Copy } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { readList, subscribeLink, type FilterList, type ListInfo } from '../data/filterLists'
 import { useI18n } from '../hooks/useI18n'
+import CopyUrl, { UrlField } from './CopyUrl'
 
 const LOGOS = {
   ublock: [SiUblockorigin, SiUblockoriginHex],
@@ -14,8 +15,7 @@ export default function ListCard({ list }: { list: FilterList }) {
   const { t, language } = useI18n()
   const [info, setInfo] = useState<ListInfo | 'loading' | 'failed'>('loading')
   const [attempt, setAttempt] = useState(0)
-  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle')
-  const field = useRef<HTMLInputElement>(null)
+  const [pressed, setPressed] = useState(false)
   const [Logo, color] = LOGOS[list.id]
   const loaded = typeof info === 'object'
 
@@ -30,115 +30,102 @@ export default function ListCard({ list }: { list: FilterList }) {
     }
   }, [list.url, attempt])
 
-  useEffect(() => {
-    if (copy !== 'copied') return
-    const timer = setTimeout(() => setCopy('idle'), 2500)
-    return () => clearTimeout(timer)
-  }, [copy])
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(list.url)
-      setCopy('copied')
-    } catch {
-      field.current?.select()
-      setCopy('failed')
-    }
-  }
-
-  const facts = loaded && [
-    [t('card.rules'), info.rules.toLocaleString(language)],
-    [
-      t('card.updated'),
-      info.updated.toLocaleDateString(language === 'th' ? 'th-TH' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' }),
-    ],
-    [t('card.version'), info.version],
-  ]
-
   return (
-    <article className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900 lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:gap-y-0">
-      <h3 className="flex items-center gap-3 text-xl">
+    <article className="rounded-xl border border-line bg-surface p-5 sm:p-7 lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:gap-y-0">
+      <div className="flex items-center gap-4">
         {/* The white tile keeps the letters inside the logos readable on the dark theme */}
-        <span className="shrink-0 rounded-md bg-white p-1">
-          <Logo aria-hidden color={color} className="size-7" />
+        <span className="shrink-0 rounded-lg bg-white dark:p-1.5">
+          <Logo aria-hidden color={color} className="size-12 dark:size-9" />
         </span>
-        {list.name}
-      </h3>
-      <p className="mt-3 mb-5 leading-relaxed">{t(`card.about.${list.id}`)}</p>
+        <div>
+          <h3 className="text-xl">{list.name}</h3>
+          <p className="tabular-nums" aria-live="polite">
+            {loaded
+              ? `${info.rules.toLocaleString(language)} ${t('card.rules')}`
+              : t(info === 'loading' ? 'card.loading' : 'card.unavailable')}
+          </p>
+        </div>
+      </div>
+      <p className="mt-5 mb-6 leading-relaxed">{t(`card.about.${list.id}`)}</p>
 
       <div>
-        <a href={subscribeLink(list.url)} className="button button-primary w-full">
-          {t('card.subscribe')} <span className="sr-only">&nbsp;{list.name}</span>
-        </a>
-
-        <div className="mt-5 min-h-22 text-sm" aria-live="polite">
-          {facts && (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-              {facts.map(([label, value]) => (
-                <div key={label} className="col-span-2 grid grid-cols-subgrid">
-                  <dt>{label}</dt>
-                  <dd className="text-right font-medium text-gray-900 tabular-nums dark:text-white">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {info === 'loading' && <p>{t('card.loading')}</p>}
-          {info === 'failed' && (
-            <>
-              <p>{t('card.loadFailed')}</p>
-              <button
-                type="button"
-                className="link min-h-11"
-                onClick={() => {
-                  setInfo('loading')
-                  setAttempt(attempt + 1)
-                }}
-              >
-                {t('card.retry')}
-              </button>
-            </>
-          )}
-        </div>
-
-        <label htmlFor={`url-${list.id}`} className="mt-4 block text-sm font-medium text-gray-900 dark:text-white">
-          {t('card.link')}
-        </label>
-        <div className="mt-2 flex gap-2">
-          <input
-            ref={field}
-            id={`url-${list.id}`}
-            readOnly
-            value={list.url}
-            onFocus={(event) => event.target.select()}
-            className="min-h-11 w-0 flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 text-base sm:text-sm dark:border-gray-700 dark:bg-gray-950"
-          />
-          <button type="button" onClick={copyLink} className="button button-secondary shrink-0 px-3 text-sm">
-            {copy === 'copied' ? (
-              <Check aria-hidden className="size-4 text-green-700 dark:text-green-400" />
-            ) : (
-              <Copy aria-hidden className="size-4" />
-            )}
-            {t(copy === 'copied' ? 'card.copied' : 'card.copy')}
+        <div className="flex flex-wrap gap-2">
+          <a href={subscribeLink(list.url)} onClick={() => setPressed(true)} className="button button-primary flex-1 px-3">
+            {t('card.subscribe')}
             <span className="sr-only">&nbsp;{list.name}</span>
-          </button>
+          </a>
+          <CopyUrl list={list} />
         </div>
-        <p role="status" className={copy === 'failed' ? 'mt-2 text-sm text-red-700 dark:text-red-400' : 'sr-only'}>
-          {copy !== 'idle' && t(copy === 'copied' ? 'card.copied' : 'card.copyFailed')}
+
+        {/* A page cannot tell whether an ad blocker caught the click, so say what to do either way */}
+        <p role="status" className={pressed ? 'mt-3 text-sm leading-relaxed text-ink' : 'sr-only'}>
+          {pressed && t('card.pressed')}
         </p>
 
-        <p className="mt-3 flex flex-wrap gap-x-5 text-sm">
-          {/* GitHub's own address opens as text, so the loaded copy is offered as a file */}
+        {info === 'failed' && (
+          <p className="mt-4 text-sm leading-relaxed">
+            {t('card.loadFailed')}{' '}
+            <button
+              type="button"
+              className="link min-h-11"
+              onClick={() => {
+                setInfo('loading')
+                setAttempt(attempt + 1)
+              }}
+            >
+              {t('card.retry')}
+              <span className="sr-only">&nbsp;{list.name}</span>
+            </button>
+          </p>
+        )}
+
+        <p className="mt-3 flex flex-wrap gap-x-6">
           <a
-            href={loaded ? `data:text/plain;charset=utf-8,${encodeURIComponent(info.text)}` : list.url}
-            download={list.url.split('/').pop()}
+            href={`#guide-${list.id}`}
+            onClick={() => ((document.getElementById(`guide-${list.id}`) as HTMLDetailsElement).open = true)}
             className="link inline-flex min-h-11 items-center"
           >
-            {t('card.download')}
+            {t('card.guide')}
+            <span className="sr-only">&nbsp;{list.name}</span>
           </a>
           <a href={list.site} className="link inline-flex min-h-11 items-center">
             {t('card.get')} {list.name}
           </a>
         </p>
+
+        <details className="group mt-2 border-t border-line">
+          <summary className="flex min-h-11 list-none items-center justify-between gap-3 pt-2 font-medium text-ink hover:text-accent [&::-webkit-details-marker]:hidden">
+            <span>
+              {t('card.details')}
+              <span className="sr-only">&nbsp;{list.name}</span>
+            </span>
+            <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          {loaded && (
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 pt-2 text-sm [&>dd]:text-right [&>dd]:font-medium [&>dd]:text-ink [&>dd]:tabular-nums">
+              <dt>{t('card.updated')}</dt>
+              <dd>
+                {info.updated.toLocaleDateString(language === 'th' ? 'th-TH' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' })}
+              </dd>
+              <dt>{t('card.version')}</dt>
+              <dd>{info.version}</dd>
+            </dl>
+          )}
+          <div className="mt-3">
+            <UrlField list={list} />
+          </div>
+          <div className="mt-1 text-sm">
+            {/* GitHub's own address opens as text, so the loaded copy is offered as a file */}
+            <a
+              href={loaded ? `data:text/plain;charset=utf-8,${encodeURIComponent(info.text)}` : list.url}
+              download={list.url.split('/').pop()}
+              className="link inline-flex min-h-11 items-center"
+            >
+              {t('card.download')}
+            </a>
+            <p>{t('card.downloadNote')}</p>
+          </div>
+        </details>
       </div>
     </article>
   )
