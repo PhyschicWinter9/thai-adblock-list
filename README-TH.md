@@ -34,6 +34,7 @@ Repository นี้ถูกสร้างขึ้นมาเพื่อใ
    - uBlock Origin หรือ Brave: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-ublockorigin.txt
    - Adblock Plus: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adblockplus.txt
    - AdGuard: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adguard.txt
+     ตอนเพิ่มรายการ ให้เลือกช่อง "Trusted" (เชื่อถือ) ด้วย หากไม่เลือก AdGuard จะข้ามกฎบางข้อที่ต้องรันสคริปต์ขนาดเล็ก
 
    ลิงก์เดิม [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) ยังใช้งานได้ และตอนนี้ให้รายการเดียวกับ Adblock Plus หากใช้ uBlock Origin หรือ AdGuard โปรดใช้ลิงก์ด้านบนเพื่อรับกฎครบทุกข้อ
 

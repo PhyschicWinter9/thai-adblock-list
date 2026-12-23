@@ -182,3 +182,20 @@ describe('cosmetic rules', () => {
     }
   });
 });
+
+/** A "todo" test shows a problem that only the maintainer may fix. Remove "todo" together with the rule change. */
+describe('reviewed rule changes (Phase 03)', () => {
+  const todo = 'awaiting maintainer approval';
+  it('P1: does not hide the 19th game post on loadgame-pc.com', () => {
+    assert.ok(!(lists['uBlock Origin'] ?? []).includes('www.loadgame-pc.com##div:nth-of-type(19)'));
+  });
+  it('P2: reaches esgameservers.com, where the www address redirects', () => {
+    assert.ok((lists['uBlock Origin'] ?? []).includes('esgameservers.com##.elementor-location-footer.elementor-18.elementor'));
+  });
+  it('P3: allows an ordinary WebP image on 24hd.media', { todo }, () => {
+    const poster = 'https://www.24hd.media/wp-content/uploads/2025/06/movie-poster.webp';
+    for (const [name, blocks] of Object.entries(engines)) {
+      assert.equal(blocks(poster, 'https://www.24hd.media/', 'image'), false, name);
+    }
+  });
+});

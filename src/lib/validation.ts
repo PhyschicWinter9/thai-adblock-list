@@ -136,10 +136,15 @@ export function validateOutput(
   maxSkippedPercent: number
 ): void {
   const rules = parseList(content);
-  const expected = new Set(sourceRules.filter((rule) => !isComment(rule))).size;
+  const source = new Set(sourceRules.filter((rule) => !isComment(rule)));
+  const expected = source.size;
   const broken = rules.find((rule) => check(rule) !== null);
   if (broken !== undefined) {
     throw new AdblockGeneratorError(`${name} contains an unusable rule: ${broken}`, 'INVALID_OUTPUT');
+  }
+  const altered = rules.find((rule) => !source.has(rule));
+  if (altered !== undefined) {
+    throw new AdblockGeneratorError(`${name} contains a rule that is not in the source: ${altered}`, 'INVALID_OUTPUT');
   }
   if (!content.startsWith('[') || rules.length < expected * (1 - maxSkippedPercent / 100)) {
     throw new AdblockGeneratorError(

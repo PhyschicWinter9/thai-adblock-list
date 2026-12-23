@@ -61,7 +61,6 @@ koyso.com##html > div
 www.xn--12c1b0bn3a2kk.com##center > .adsbygoogle
 
 ! Apr 25, 2026 https://www.loadgame-pc.com
-www.loadgame-pc.com##div:nth-of-type(19)
 www.loadgame-pc.com###chat-box
 www.loadgame-pc.com###HTML12
 
@@ -75,9 +74,9 @@ mawtoload.com##+js(aopr, document.onclick)
 ! Generic - znid ad network overlay (cross-domain)
 ##div[znid][style*="z-index: 2147483647"]
 
-! Apr 25, 2026 https://www.esgameservers.com
-www.esgameservers.com##.elementor-location-footer.elementor-18.elementor
-www.esgameservers.com##.elementor-widget-image.elementor-widget.elementor-element-eed4639.elementor-element > .elementor-widget-container
+! Apr 25, 2026 https://esgameservers.com
+esgameservers.com##.elementor-location-footer.elementor-18.elementor
+esgameservers.com##.elementor-widget-image.elementor-widget.elementor-element-eed4639.elementor-element > .elementor-widget-container
 
 ! Apr 25, 2026 https://movie2ufree.com
 movie2ufree.com###page > .ads-banner
@@ -393,4 +392,7 @@ nanamovies.co##a[rel="sponsored nofollow"]
 ||googleusercontent.com/profile/picture/*$image,domain=nanamovies.org
 nanamovies.co##.film-sag > [href="/%e0%b8%95%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b9%88%e0%b8%ad%e0%b8%a5%e0%b8%87%e0%b9%82%e0%b8%86%e0%b8%a9%e0%b8%93%e0%b8%b2/"]
 nanamovies.co##[href="https://discord.gg/XG6D82APUJ"]
+
+! Dec 23, 2026 https://anime-moka.com
+anime-moka.com###adsR
 

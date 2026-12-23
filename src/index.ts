@@ -12,6 +12,7 @@ import {
   GenerationResult 
 } from './types/index.js';
 import { LEGACY_FILE, publishFiles, recover } from './lib/publish.js';
+import { reviewRules } from './lib/quality.js';
 import { createLogger } from './lib/utils.js';
 import { checkRuleLoss, loadEngineChecks, parseList, validateOutput } from './lib/validation.js';
 
@@ -129,6 +130,11 @@ async function main(checkOnly = process.argv.includes('--check')): Promise<void>
     const results = buildOutputs(generator, rules, checks);
     printGenerationSummary(results);
     if (checkOnly) {
+      // Hints for the maintainer. They never fail the check or change a rule.
+      const lines = fs.readFileSync(config.sourceFile, 'utf8').split(/\r\n?|\n/);
+      for (const { level, line, message, rule } of reviewRules(lines, checks.adBlockPlus)) {
+        logger.info(`${level} line ${line}: ${message}: ${rule.slice(0, 120)}`);
+      }
       logger.info('✅ Check passed, nothing was written');
       return;
     }

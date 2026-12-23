@@ -32,6 +32,7 @@ To utilize the Thai Adblock List, you can follow these steps:
    - uBlock Origin or Brave: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-ublockorigin.txt
    - Adblock Plus: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adblockplus.txt
    - AdGuard: https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/subscription/thai-adblock-list-adguard.txt
+     Tick "Trusted" when you add the list. Without it, AdGuard ignores the few rules that run small scripts.
 
    The old [thai-adblock-list.txt](https://raw.githubusercontent.com/PhyschicWinter9/thai-adblock-list/main/thai-adblock-list.txt) link still works and now serves the Adblock Plus list. With uBlock Origin or AdGuard, use the links above to get every rule.
 
