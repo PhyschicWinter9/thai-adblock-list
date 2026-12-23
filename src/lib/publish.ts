@@ -46,34 +46,21 @@ function retry(step: () => void): void {
   }
 }
 
-function isRunning(pid: number): boolean {
-  if (!(pid > 0)) return true; // Unreadable owner: assume it is active rather than break its work
-  try {
-    process.kill(pid, 0); // Signal 0 only tests whether the process exists
-    return true;
-  } catch (error) {
-    return errorCode(error) !== 'ESRCH';
-  }
-}
-
-/** Let one process at a time touch the outputs. A lock left by a dead process is taken over. */
-// shortcut: two runs that take over the same dead lock at the same instant could both proceed, use an OS lock if parallel runs become normal
+/**
+ * Let one process at a time touch the outputs. A lock left by a killed run is not taken over: two
+ * runs could both decide to do that, and process numbers are reused. A person has to delete it.
+ */
 function locked<T>(outputDir: string, fs: FileSystem, step: () => T): T {
   const lock = `${outputDir}.lock`;
-  const claim = (): void => retry(() => fs.writeFileSync(lock, String(process.pid), { flag: 'wx' }));
   try {
-    claim();
+    retry(() => fs.writeFileSync(lock, String(process.pid), { flag: 'wx' }));
   } catch (error) {
     if (errorCode(error) !== 'EEXIST') throw error;
-    const owner = Number(fs.readFileSync(lock, 'utf8'));
-    if (owner !== process.pid && isRunning(owner)) {
-      throw new AdblockGeneratorError(
-        `Another run is publishing. Try again when it is done. If nothing else is running, delete ${lock}.`,
-        'BUSY'
-      );
-    }
-    retry(() => fs.rmSync(lock, { force: true }));
-    claim();
+    throw new AdblockGeneratorError(
+      `Another run is publishing, or an earlier one was stopped halfway. Nothing was changed. ` +
+        `If no other run is active, delete ${lock} and run "npm run generate" again. It first restores the previous files if needed.`,
+      'BUSY'
+    );
   }
   try {
     return step();
@@ -81,7 +68,7 @@ function locked<T>(outputDir: string, fs: FileSystem, step: () => T): T {
     try {
       retry(() => fs.rmSync(lock, { force: true }));
     } catch {
-      // The next run takes over a lock whose process has ended.
+      // The next run explains how to delete it.
     }
   }
 }

@@ -34,10 +34,88 @@ describe('golden output', () => {
       assert.equal(stable, readText(golden));
     });
   }
-  it('is identical when generated twice', () => {
-    assert.equal(workspace.run().code, 0);
+});
+
+describe('reproducible output', () => {
+  const settings: Record<string, Record<string, string>> = {
+    'the same settings': {},
+    'a Thai locale': { LANG: 'th_TH.UTF-8', LC_ALL: 'th_TH.UTF-8' },
+    'the earliest time zone': { TZ: 'Etc/GMT+12' },
+    'the latest time zone': { TZ: 'Pacific/Kiritimati' }, // 26 hours ahead, so always another local date
+  };
+  for (const [name, env] of Object.entries(settings)) {
+    it(`is byte-identical with ${name}`, () => {
+      fs.rmSync(workspace.path('subscription'), { recursive: true });
+      assert.equal(workspace.run({ ...env, ALLOW_NO_BASELINE: '1' }).code, 0);
+      assertUnchanged();
+    });
+  }
+  it('is byte-identical for Windows line endings and a byte order mark', () => {
+    workspace.write(SOURCE, `\ufeff${FIXTURE.replace(/\n/g, '\r\n')}`);
+    fs.rmSync(workspace.path('subscription'), { recursive: true });
+    assert.equal(workspace.run({ ALLOW_NO_BASELINE: '1' }).code, 0);
     assertUnchanged();
   });
+
+  /** Pretend that the lists were published on an earlier day */
+  const age = (): void => {
+    for (const name of OUTPUTS) {
+      const old = (published[name] ?? '')
+        .replace(/^(! Version: [\d.]+-)\d{8}$/m, '$101012020')
+        .replace(/^(! (?:Last modified|Created): )[\d-]{10}$/m, '$101-01-2020');
+      workspace.write(`subscription/${name}`, old);
+    }
+    published = workspace.outputs();
+  };
+  it('keeps the published files and their date when no filter changed', () => {
+    age();
+    const { code, log } = workspace.run();
+    assert.equal(code, 0, log);
+    assert.match(log, /No filter changes/);
+    assertUnchanged();
+  });
+  it('gives every file a new date when a filter changed', () => {
+    age();
+    workspace.write(SOURCE, `${FIXTURE}\nexample.com##.new-ad\n`);
+    assert.equal(workspace.run().code, 0);
+    const outputs = workspace.outputs();
+    for (const name of OUTPUTS) assert.doesNotMatch(outputs[name] ?? '', /01-?01-?2020/, name);
+    assert.equal(outputs[LEGACY], outputs['thai-adblock-list-adblockplus.txt']);
+  });
+});
+
+describe('rules keep their exact text, order and section', () => {
+  const list = (name: string): string[] => (workspace.outputs()[name] ?? '').split('\n');
+  const body = (name: string): string[] => list(name).slice(list(name).indexOf('! == one =='), -1);
+  it('publishes them as written', () => {
+    const lines = [
+      '! == one ==',
+      'z.example.com##div[title="a  b"]',
+      '/ads[a-z]{2,}\\/x/$script,domain=example.com|~sub.example.com',
+      '@@||z.example.com^$image,domain=example.org',
+      '! == two ==',
+      'a.example.com##.ad:has-text(/Ad  by/)',
+      "a.example.com##+js(set-cookie, a, 'b  c')",
+      '||a.example.com/*.gif$image,third-party',
+      '! == two ==',
+      'a.example.com#@#.ad',
+      ...Array.from({ length: 30 }, (_, index) => `||filler${index}.com^`), // Adblock Plus may only miss 10%
+    ];
+    workspace.write(SOURCE, [...lines, 'z.example.com##div[title="a  b"]', ''].join('\r\n'));
+    const { code, log } = workspace.run({ ALLOW_NO_BASELINE: '1', RULE_BASELINE_FILE: workspace.path('none') });
+    assert.equal(code, 0, log);
+    assert.deepEqual(body('thai-adblock-list-ublockorigin.txt'), lines, 'only the repeated rule is dropped');
+    assert.deepEqual(body('thai-adblock-list-adguard.txt'), lines);
+  });
+  for (const directive of ['!#if env_mobile', '!#include other.txt', '!+ PLATFORM(windows)']) {
+    it(`refuses ${directive}, because some adblockers would ignore it`, () => {
+      workspace.write(SOURCE, `${FIXTURE}\n${directive}\nexample.com##.x\n`);
+      const { code, log } = workspace.run();
+      assert.notEqual(code, 0);
+      assert.match(log, /apply the rule everywhere/);
+      assertUnchanged();
+    });
+  }
 });
 
 describe('invalid source exits non-zero and keeps published files', () => {
@@ -92,11 +170,19 @@ describe('rules Adblock Plus cannot use', () => {
       '||x.com/a.js$redirect=noopjs',
       '||x.com/b.js$script,redirect=noopjs',
       '||x.com/c.js$redirect=noopjs,script',
+      '||x.com/d.js$script,redirect-rule=noopjs',
       '||x.com^$removeparam=utm',
       'x.com##+js(aopr, open)',
+      'x.com#@#+js(aopr, open)',
       'x.com##.ad:remove()',
+      'x.com##.ad:style(color: red)',
+      'x.com##.ad:has-text(Ad)',
+      'x.com##.ad:upward(2)',
+      'x.com##.ad:matches-css(color: red)',
+      'x.com##^script:has-text(ad)',
+      'x.com#$#body { overflow: auto !important; }',
     ];
-    const kept = Array.from({ length: 60 }, (_, index) => `||kept${index}.com^`);
+    const kept = Array.from({ length: 200 }, (_, index) => `||kept${index}.com^`);
     workspace.write(SOURCE, [...kept, ...unsupported].join('\n'));
     const { code, log } = workspace.run({ ALLOW_NO_BASELINE: '1', RULE_BASELINE_FILE: workspace.path('none') });
     assert.equal(code, 0, log);

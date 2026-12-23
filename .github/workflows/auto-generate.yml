@@ -8,26 +8,27 @@ on:
     branches: [main]
   workflow_dispatch: # สำหรับรันด้วยตนเอง
 
+# One run at a time. A waiting run is replaced by a newer one.
 concurrency:
   group: auto-generate
 
 jobs:
   generate:
     name: Generate Subscription Files
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     permissions:
       contents: write
-      pull-requests: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "26.15.1"
           cache: "npm"
@@ -58,13 +59,6 @@ jobs:
           else
             echo "files_changed=true" >> $GITHUB_OUTPUT
             echo "มีการเปลี่ยนแปลงในไฟล์ที่ generate"
-            
-            # แสดงสถิติ
-            echo "📊 สถิติไฟล์ที่ generate:"
-            echo "- uBlock Origin: $(grep -v '^!' subscription/thai-adblock-list-ublockorigin.txt | grep -v '^$' | wc -l) rules"
-            echo "- Adblock Plus: $(grep -v '^!' subscription/thai-adblock-list-adblockplus.txt | grep -v '^$' | wc -l) rules"
-            echo "- AdGuard: $(grep -v '^!' subscription/thai-adblock-list-adguard.txt | grep -v '^$' | wc -l) rules"
-            echo "- Domains: $(grep -v '^!' subscription/domains.txt | grep -v '^$' | wc -l) domains"
           fi
 
       - name: Commit and push changes
@@ -74,17 +68,13 @@ jobs:
           git config --local user.name "GitHub Action"
 
           git add subscription/ thai-adblock-list.txt
-          git commit -m "🤖 Auto-generate subscription files
+          git commit -m "🤖 Auto-generate subscription files" -m "From source commit $GITHUB_SHA"
 
-          📊 Updated:
-          - uBlock Origin: $(grep -v '^!' subscription/thai-adblock-list-ublockorigin.txt | grep -v '^$' | wc -l) rules
-          - Adblock Plus: $(grep -v '^!' subscription/thai-adblock-list-adblockplus.txt | grep -v '^$' | wc -l) rules  
-          - AdGuard: $(grep -v '^!' subscription/thai-adblock-list-adguard.txt | grep -v '^$' | wc -l) rules
-          - Domains: $(grep -v '^!' subscription/domains.txt | grep -v '^$' | wc -l) domains
-
-          Generated: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-
-          git push
+          # Never forced: if main has moved on, these lists may no longer match its source
+          if ! git push origin HEAD:main; then
+            echo "::error title=Nothing was published::main changed while the lists were being generated. If no newer run of this workflow starts by itself, open Actions > Auto-Generate Lists > Run workflow, on main. Do not use Re-run jobs, because that repeats the old commit."
+            exit 1
+          fi
 
       - name: Show result
         run: |

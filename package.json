@@ -6,13 +6,12 @@
   "scripts": {
     "build": "tsc",
     "start": "npm run build && node dist/index.js",
-    "dev": "ts-node src/index.ts",
     "generate": "npm run start",
     "validate": "npm run build && node dist/index.js --check",
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
-    "clean": "rm -rf dist subscription/*",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "watch": "tsc --watch",
     "type-check": "tsc --noEmit"
   },
@@ -42,10 +41,6 @@
     "url": "https://github.com/PhyschicWinter9/thai-adblock-list/issues"
   },
   "homepage": "https://github.com/PhyschicWinter9/thai-adblock-list#readme",
-  "dependencies": {
-    "date-and-time": "^4.9.1",
-    "npm-check-updates": "^23.1.1"
-  },
   "devDependencies": {
     "@adguard/agtree": "5.0.1",
     "@adguard/tsurlfilter": "7.0.1",
@@ -55,13 +50,15 @@
     "adblockpluscore": "0.11.1",
     "eslint": "^10.17.0",
     "tldts": "7.6.10",
-    "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0"
   },
   "overrides": {
     "adblockpluscore": {
       "tar": ">=8.0.2"
+    },
+    "@adguard/scriptlets": {
+      "js-yaml": "^3.15.2"
     }
   },
   "engines": {

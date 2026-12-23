@@ -46,8 +46,8 @@ export async function loadEngineChecks(): Promise<EngineChecks> {
     adBlockPlus: (rule): string | null => {
       const filter = Filter.fromText(Filter.normalize(rule));
       if (filter.type === 'invalid') return `Adblock Plus: ${filter.reason ?? 'invalid filter'}`;
-      // Adblock Plus reads a scriptlet as a selector that never matches
-      if (/#@?#\+js\(/.test(rule)) return 'Adblock Plus: scriptlets are not supported';
+      // Adblock Plus accepts these but reads them as something else: a selector or its own snippets
+      if (/#@?#(?:\+js\(|\^)|#@?[$%]\??#/.test(rule)) return 'Adblock Plus: scriptlets, HTML and CSS rules are not supported';
       return /#@?#/.test(rule) && isProcedural(rule) ? 'Adblock Plus: selector is not plain CSS' : null;
     },
   };
@@ -89,8 +89,9 @@ function hostsOf(rule: string): string[] {
 function ruleError(rule: string, checks: EngineChecks): string | null {
   if (/^(<{7}|={7}|>{7}|\|{7})(\s|$)/.test(rule)) return 'Git conflict marker';
   if (/^<(!doctype|\?xml|\/?[a-z][a-z0-9]*[\s>])/i.test(rule)) return 'HTML instead of a filter rule';
-  // shortcut: directives are refused because sorting would separate them, allow them once source order is kept
-  if (rule.startsWith('!#')) return 'preprocessor directives are not supported by this generator';
+  if (/^![#+]/.test(rule)) {
+    return 'conditions are not supported, because an adblocker that ignores them would apply the rule everywhere';
+  }
   if (isComment(rule)) return null;
   if (rule.startsWith('[')) return 'list headers are added by the generator';
   if (/^(?:@@)?[\w-]+(\.[\w-]+)*\^?(\$.*)?$/.test(rule)) return 'unanchored pattern; start it with "||"';

@@ -1,5 +1,4 @@
 import { AdblockConfig } from '../types/index.js';
-import { normalizeRule, isComment, shouldKeepComment } from '../lib/utils.js';
 
 export const adBlockPlusConfig: AdblockConfig = {
   // Basic information
@@ -11,78 +10,4 @@ export const adBlockPlusConfig: AdblockConfig = {
   additionalHeader: `! This list is compatible with Adblock Plus
 ! Adblock Plus syntax and features supported
 ! For best results, use with Adblock Plus v3.10 or later`,
-
-  // Rule transformations specific to Adblock Plus
-  ruleTransformations: [
-    // Normalize whitespace
-    (rule: string): string => normalizeRule(rule),
-    
-    // Never rewrite a rule here: a rule without its unsupported option would block more
-    (rule: string): string | null => {
-      // Handle removeparam (not supported in ABP)
-      if (rule.includes('$removeparam')) {
-        // Remove these rules as ABP doesn't support them
-        return null;
-      }
-      
-      // Handle CSP rules (limited support in ABP)
-      if (rule.includes('$csp=')) {
-        // Keep basic CSP rules, remove complex ones
-        return rule;
-      }
-      
-      return rule;
-    }
-  ],
-
-  // Rule filters specific to Adblock Plus
-  ruleFilters: [
-    // Filter out rules that aren't compatible with Adblock Plus
-    (rule: string): boolean => {
-      // Skip empty or null rules
-      if (!rule || rule.trim() === '') return false;
-      
-      // Filter comments - keep only useful ones
-      if (isComment(rule)) {
-        return shouldKeepComment(rule);
-      }
-      
-      // Remove uBlock Origin specific syntax that ABP doesn't support
-      if (rule.includes('$removeparam') || 
-          rule.includes('$removeheader') ||
-          rule.includes(':style(') ||
-          rule.includes(':remove()') ||
-          rule.includes('##^')) {
-        return false;
-      }
-      
-      // Remove complex scriptlet injections
-      if (rule.includes('##+js(') || rule.includes('##script:inject(')) {
-        return false;
-      }
-      
-      return true;
-    }
-  ],
-
-  // Adblock Plus specific features
-  features: {
-    supportsBadFilter: true,
-    supportsNetworkFilters: true,
-    supportsElementHiding: true,
-    supportsCosmeticFiltering: true,
-    supportsScriptletInjection: false, // Limited support
-    supportsRedirectDirectives: false,
-    supportsRemoveParam: false,
-    supportsCSP: true // Limited support
-  },
-
-  // Priority for rule ordering
-  rulePriority: {
-    comments: 1000,
-    exceptions: 900,
-    networkFilters: 800,
-    elementHiding: 700,
-    other: 600
-  }
 };

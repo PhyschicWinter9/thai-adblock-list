@@ -20,7 +20,6 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-i18next": "^17.0.11",
-    "simple-icons": "^16.27.1",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {

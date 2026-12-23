@@ -109,6 +109,18 @@ function buildOutputs(generator: AdblockGenerator, rules: string[], checks: Engi
 }
 
 /**
+ * Tell whether anything besides the dates differs from the published files
+ */
+function hasChanges(files: Map<string, string>): boolean {
+  const withoutDates = (text: string): string =>
+    text.replace(/\r\n/g, '\n').replace(/^(! (?:Version: [\d.]+-|Last modified: |Created: ))[\d-]+$/gm, '$1');
+  return [...files].some(([name, content]) => {
+    const target = path.join(config.outputDir, name);
+    return !fs.existsSync(target) || withoutDates(fs.readFileSync(target, 'utf8')) !== withoutDates(content);
+  });
+}
+
+/**
  * Main function to orchestrate the generation process
  */
 async function main(checkOnly = process.argv.includes('--check')): Promise<void> {
@@ -138,7 +150,12 @@ async function main(checkOnly = process.argv.includes('--check')): Promise<void>
       logger.info('✅ Check passed, nothing was written');
       return;
     }
-    publishFiles(config.outputDir, new Map(results.map(({ fileName, content }) => [fileName, content])));
+    const files = new Map(results.map(({ fileName, content }) => [fileName, content]));
+    if (!hasChanges(files)) {
+      logger.info('✅ No filter changes. The published files and their dates were kept.');
+      return;
+    }
+    publishFiles(config.outputDir, files);
     logger.info('🎉 Thai Adblock List generation completed!');
     
   } catch (error) {
@@ -198,37 +215,10 @@ function validateConfiguration(): void {
  * Print generation summary
  */
 function printGenerationSummary(results: GenerationResult[]): void {
-  if (results.length === 0) {
-    logger.warn('⚠️  No files were generated');
-    return;
+  logger.info('📊 Generation Summary:');
+  for (const { fileName, content } of results) {
+    logger.info(`   ${path.basename(fileName)}: ${parseList(content).length} entries`);
   }
-  
-  logger.info('\n📊 Generation Summary:');
-  logger.info('═'.repeat(50));
-  
-  let totalOriginalRules = 0;
-  let totalProcessedRules = 0;
-  
-  for (const result of results) {
-    const efficiency = ((result.rulesProcessed / result.originalRulesCount) * 100).toFixed(1);
-    
-    logger.info(`📄 ${result.fileName}`);
-    logger.info(`   Original rules: ${result.originalRulesCount.toLocaleString()}`);
-    logger.info(`   Processed rules: ${result.rulesProcessed.toLocaleString()}`);
-    logger.info(`   Efficiency: ${efficiency}%`);
-    logger.info(`   Comments: ${result.statistics.comments}`);
-    logger.info(`   Network filters: ${result.statistics.networkFilters}`);
-    logger.info(`   Element hiding: ${result.statistics.elementHiding}`);
-    logger.info(`   Exceptions: ${result.statistics.exceptions}`);
-    logger.info('');
-    
-    totalOriginalRules = Math.max(totalOriginalRules, result.originalRulesCount);
-    totalProcessedRules += result.rulesProcessed;
-  }
-  
-  logger.info(`📈 Total files generated: ${results.length}`);
-  logger.info(`📊 Total rules processed: ${totalProcessedRules.toLocaleString()}`);
-  logger.info('═'.repeat(50));
 }
 
 /**

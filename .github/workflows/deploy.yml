@@ -8,32 +8,39 @@ on:
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
+concurrency:
+  group: deploy-web
+
 jobs:
   build:
     name: Build and Deploy Web App
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    
+
+    permissions:
+      contents: write # Pushes the built site to the gh-pages branch
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '22.x'
+          node-version: '26.15.1'
           cache: 'npm'
           cache-dependency-path: 'web/package-lock.json'
           
       - name: Install dependencies
         working-directory: ./web
-        run: npm install
+        run: npm ci
         
       - name: Build project
         working-directory: ./web
         run: npm run build
         
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./web/dist
@@ -41,8 +48,4 @@ jobs:
           destination_dir: ''
           force_orphan: true
           keep_files: false
-        
-      - name: Verify deployment
-        run: |
-          echo "🚀 Web app deployment completed successfully!"
-          echo "📄 Website URL: ${{ steps.deployment.outputs.page_url }}"
+

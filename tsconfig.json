@@ -32,9 +32,5 @@
     "node_modules",
     "dist",
     "**/*.spec.ts"
-  ],
-  "ts-node": {
-    "esm": false,
-    "experimentalSpecifierResolution": "node"
-  }
+  ]
 }

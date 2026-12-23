@@ -79,6 +79,17 @@ For more information about filter syntax, visit:
 
 ### For Maintainers and Contributors
 
+#### Updating the List
+
+You need Node.js 22 or newer. Run `npm ci` once after cloning, and again when `package-lock.json` changes.
+
+1. Edit `adblock-filters-list/adblock-filters-list.txt`. Your rules are published exactly as written and in the same order.
+2. Run `npm run validate`. It checks every rule and writes nothing. Errors must be fixed. `WARNING` and `INFO` lines are only hints.
+3. Commit the source file and push. CI repeats the checks.
+4. When the change reaches `main`, GitHub generates and publishes the lists.
+
+To see the generated lists on your computer, run `npm run generate`. Run `npm test` after changing the generator itself. If a run is stopped halfway, the next one tells you which lock file to delete.
+
 #### Managing Website Lists
 
 To maintain and update filters effectively while keeping the repository clean and legally compliant:

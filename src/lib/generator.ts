@@ -5,25 +5,16 @@ import {
   AdblockConfig,
   EngineCheck,
   EngineChecks,
-  RuleStatistics,
   GenerationResult,
-  DateFormat,
   AdblockGeneratorError,
-  RuleType,
 } from '../types/index.js';
-import {
-  formatDate,
-  extractDomains,
-  isComment,
-  validateFilePath,
-  removeDuplicates,
-  createLogger,
-  getRuleType,
-} from './utils.js';
+import { createLogger, extractDomains, isComment, validateFilePath } from './utils.js';
 import { decodeSource, validateRules } from './validation.js';
 
 export class AdblockGenerator {
   private readonly logger = createLogger('Generator');
+  /** DD-MM-YYYY in UTC, taken once: the same in every time zone and in every file */
+  private readonly today = new Date().toISOString().slice(0, 10).split('-').reverse().join('-');
   
   constructor(private readonly config: GeneratorConfig) {
     this.validateConfig(config);
@@ -93,13 +84,12 @@ export class AdblockGenerator {
           this.logger.error(error);
         });
         throw new AdblockGeneratorError(
-          'Rule validation failed',
-          'VALIDATION_FAILED',
-          { errors: validationResult.errors }
+          `Nothing was changed. Fix the ${validationResult.errors.length} line(s) listed above in ${filePath}, then run "npm run validate" again.`,
+          'VALIDATION_FAILED'
         );
       }
       
-      this.logger.info(`Successfully loaded ${validationResult.validRules.length} rules`);
+      this.logger.info(`Successfully loaded ${validationResult.validRules.filter(rule => !isComment(rule)).length} rules`);
       return validationResult.validRules;
       
     } catch (error) {
@@ -120,20 +110,15 @@ export class AdblockGenerator {
    * Generate header for adblock list
    */
   public generateHeader(adblockConfig: AdblockConfig): string {
-    const timestamp = formatDate(new Date(), DateFormat.DDMMYYYY);
-    const lastModified = formatDate(new Date(), DateFormat.DD_MM_YYYY);
-    
     const header = `[${adblockConfig.extensionName}]
-! Version: ${this.config.version}-${timestamp}
+! Version: ${this.config.version}-${this.today.replace(/-/g, '')}
 ! Title: ${adblockConfig.title}
-! Last modified: ${lastModified}
+! Last modified: ${this.today}
 ! Expires: ${this.config.expires} day (update frequency)
 ! Homepage: ${this.config.homepage}
 ! Description: ${adblockConfig.description}
 !
 ! This is a list of adservers and trackers that are blocked by default.
-! You can add your own filters here. Just make sure to use the $badfilter
-! option, otherwise your filter will be ignored.
 !
 ! This list is maintained by PhyschicWinter9.
 ! Please report unblocked adservers or other issues here: ${this.config.homepage}/issues
@@ -145,99 +130,8 @@ ${adblockConfig.additionalHeader ?? ''}
   }
 
   /**
-   * Process rules for specific adblock format
-   */
-  public processRules(rules: string[], adblockConfig: AdblockConfig): string[] {
-    let processedRules = [...rules];
-
-    this.logger.info(`Processing ${processedRules.length} rules for ${adblockConfig.extensionName}`);
-
-    // Apply rule transformations if defined
-    if (adblockConfig.ruleTransformations) {
-      for (const transformation of adblockConfig.ruleTransformations) {
-        processedRules = processedRules
-          .map(rule => {
-            try {
-              return transformation(rule);
-            } catch (error) {
-              this.logger.warn(`Transformation failed for rule: ${rule}`);
-              this.logger.error("Error details:", error);
-              return rule;
-            }
-          })
-          .filter((rule): rule is string => rule !== null);
-      }
-    }
-
-    // Apply rule filters if defined
-    if (adblockConfig.ruleFilters) {
-      for (const filter of adblockConfig.ruleFilters) {
-        const beforeCount = processedRules.length;
-        processedRules = processedRules.filter(rule => {
-          try {
-            return filter(rule);
-          } catch (error) {
-            this.logger.warn(`Filter failed for rule: ${rule}`);
-            this.logger.error("Error details:", error);
-            return true; // Keep rule if filter fails
-          }
-        });
-        this.logger.info(`Filter removed ${beforeCount - processedRules.length} rules`);
-      }
-    }
-
-    // Remove duplicates and sort
-    const uniqueRules = removeDuplicates(processedRules);
-    this.logger.info(`Removed ${processedRules.length - uniqueRules.length} duplicate rules`);
-    
-    // Sort rules by type priority
-    const sortedRules = this.sortRulesByPriority(uniqueRules, adblockConfig);
-    
-    this.logger.info(`Processed ${sortedRules.length} rules successfully`);
-    return sortedRules;
-  }
-
-  /**
-   * Sort rules by priority
-   */
-  private sortRulesByPriority(rules: string[], adblockConfig: AdblockConfig): string[] {
-    return rules.sort((a, b) => {
-      const priorityA = this.getRulePriority(a, adblockConfig);
-      const priorityB = this.getRulePriority(b, adblockConfig);
-      
-      // Higher priority first
-      if (priorityA !== priorityB) {
-        return priorityB - priorityA;
-      }
-      
-      // Alphabetical order for same priority
-      return a.localeCompare(b, 'en'); // Fixed locale: same order on every machine
-    });
-  }
-
-  /**
-   * Get priority for a rule
-   */
-  private getRulePriority(rule: string, adblockConfig: AdblockConfig): number {
-    const ruleType = getRuleType(rule);
-    
-    switch (ruleType) {
-      case RuleType.COMMENT:
-        return adblockConfig.rulePriority.comments;
-      case RuleType.ELEMENT_HIDING:
-        return adblockConfig.rulePriority.elementHiding;
-      case RuleType.NETWORK_FILTER:
-        if (rule.startsWith('@@')) {
-          return adblockConfig.rulePriority.exceptions;
-        }
-        return adblockConfig.rulePriority.networkFilters;
-      default:
-        return adblockConfig.rulePriority.other;
-    }
-  }
-
-  /**
-   * Build an adblock list, leaving out rules the engine cannot use
+   * Build an adblock list in source order. A rule is copied as it is, or left out when it is
+   * repeated or the engine cannot use it.
    */
   public buildAdblockList(
     rules: string[],
@@ -245,19 +139,17 @@ ${adblockConfig.additionalHeader ?? ''}
     fileName: string,
     check: EngineCheck
   ): GenerationResult {
-    const processedRules = this.processRules(rules, adblockConfig).filter(rule => {
-      const problem = isComment(rule) ? null : check(rule);
+    const seen = new Set<string>();
+    const lines = rules.filter(rule => {
+      if (isComment(rule)) return true;
+      if (seen.has(rule)) return false;
+      seen.add(rule);
+      const problem = check(rule);
       if (problem) this.logger.warn(`Left out of ${fileName}: ${rule} (${problem})`);
       return !problem;
     });
 
-    return {
-      fileName,
-      content: `${this.generateHeader(adblockConfig) + processedRules.join('\n')}\n`,
-      rulesProcessed: processedRules.length,
-      originalRulesCount: rules.length,
-      statistics: this.getStatistics(processedRules)
-    };
+    return { fileName, content: `${this.generateHeader(adblockConfig) + lines.join('\n')}\n` };
   }
 
   /**
@@ -266,7 +158,7 @@ ${adblockConfig.additionalHeader ?? ''}
   public buildDomainList(rules: string[], fileName: string): GenerationResult {
     const domains = extractDomains(rules);
     const header = `[Domain List]
-! Created: ${formatDate(new Date(), DateFormat.DD_MM_YYYY)}
+! Created: ${this.today}
 ! Homepage: ${this.config.homepage}
 ! Total domains: ${domains.length}
 !
@@ -275,47 +167,6 @@ ${adblockConfig.additionalHeader ?? ''}
 !
 `;
 
-    return {
-      fileName,
-      content: `${header + domains.join('\n')}\n`,
-      rulesProcessed: domains.length,
-      originalRulesCount: rules.length,
-      statistics: this.getStatistics(rules)
-    };
-  }
-
-  /**
-   * Get statistics for rules
-   */
-  public getStatistics(rules: string[]): RuleStatistics {
-    const stats: RuleStatistics = {
-      total: rules.length,
-      elementHiding: 0,
-      networkFilters: 0,
-      exceptions: 0,
-      comments: 0
-    };
-    
-    for (const rule of rules) {
-      const ruleType = getRuleType(rule);
-      
-      switch (ruleType) {
-        case RuleType.COMMENT:
-          stats.comments++;
-          break;
-        case RuleType.ELEMENT_HIDING:
-          stats.elementHiding++;
-          break;
-        case RuleType.NETWORK_FILTER:
-          if (rule.startsWith('@@')) {
-            stats.exceptions++;
-          } else {
-            stats.networkFilters++;
-          }
-          break;
-      }
-    }
-    
-    return stats;
+    return { fileName, content: `${header + domains.join('\n')}\n` };
   }
 }

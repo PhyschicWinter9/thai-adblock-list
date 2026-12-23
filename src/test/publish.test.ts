@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { afterEach, beforeEach, describe, it } from 'node:test';
+import { afterEach, before, beforeEach, describe, it } from 'node:test';
 import { LEGACY_FILE, publishFiles, recover } from '../lib/publish.js';
 
 const FIRST = 'domains.txt';
@@ -14,6 +14,7 @@ const files = (text: string): Map<string, string> => new Map(NAMES.map((name) =>
 
 const CLEAN = ['subscription', 'thai-adblock-list.txt'];
 
+let temporary: string;
 let root: string;
 let out: string;
 
@@ -25,11 +26,13 @@ const OLD = Object.fromEntries(files('old'));
 const NEW = Object.fromEntries(files('new'));
 
 beforeEach(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), 'thai-publish-'));
+  temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'thai-publish-'));
+  root = path.join(temporary, 'project');
+  fs.mkdirSync(root);
   out = path.join(root, 'subscription');
   publishFiles(out, files('old'));
 });
-afterEach(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+afterEach(() => fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 /** Fail when replacing the nth published file; `crash` also breaks everything after it, like a killed process. */
 function failingRename(nth: number, crash = false): typeof fs {
@@ -53,6 +56,9 @@ function failingRename(nth: number, crash = false): typeof fs {
     }),
   } as typeof fs;
 }
+
+/** What the error message asks a person to do after a killed run */
+const unlock = (): void => fs.rmSync(`${out}.lock`);
 
 /** Leave behind what a killed run would: new files in place, plus a journal and backups. */
 function leaveInterrupted(journal: unknown, backups: Record<string, string> = {}): void {
@@ -97,7 +103,6 @@ describe('damaged recovery data changes nothing', () => {
       assert.deepEqual(state(), HALF);
       assert.equal(fs.existsSync(`${out}.txn/journal.json`), true, 'evidence must be kept');
       assert.equal(fs.readFileSync(victim, 'utf8'), 'precious');
-      fs.rmSync(victim);
     });
   }
   it('restores from an intact journal', () => {
@@ -108,24 +113,77 @@ describe('damaged recovery data changes nothing', () => {
 });
 
 describe('one run at a time', () => {
-  it('refuses to start while another process is publishing', () => {
-    const other = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)']);
-    try {
-      fs.writeFileSync(`${out}.lock`, String(other.pid));
-      assert.throws(() => publishFiles(out, files('new')), { code: 'BUSY' });
-      assert.throws(() => recover(out), { code: 'BUSY' });
-      assert.deepEqual(state(), OLD);
-      assert.equal(fs.readFileSync(`${out}.lock`, 'utf8'), String(other.pid), 'the other lock must stay');
-    } finally {
-      other.kill();
-    }
+  /** Publish from several processes at once. Returns each one's error code, or "ok". */
+  const race = (texts: string[]): Promise<string[]> =>
+    Promise.all(
+      texts.map(async (text) => {
+        const script = `
+          const { publishFiles } = require(${JSON.stringify(path.resolve(__dirname, '../lib/publish.js'))});
+          const files = new Map(${JSON.stringify([...files(text)])});
+          while (Date.now() < ${start}) {}
+          try { publishFiles(${JSON.stringify(out)}, files); console.log('ok'); } catch (error) { console.log(error.code); }`;
+        const child = spawn(process.execPath, ['-e', script]);
+        let output = '';
+        child.stdout.on('data', (data) => (output += data));
+        await new Promise((resolve) => child.once('close', resolve));
+        return output.trim();
+      })
+    );
+  let start = 0;
+  let deadPid = 0;
+  before(async () => {
+    const dead = spawn(process.execPath, ['-e', '']);
+    deadPid = dead.pid ?? 0;
+    await new Promise((resolve) => dead.once('exit', resolve));
   });
-  it('takes over a lock left by a dead process', async () => {
-    const other = spawn(process.execPath, ['-e', '']);
-    await new Promise((resolve) => other.once('exit', resolve));
-    fs.writeFileSync(`${out}.lock`, String(other.pid));
-    publishFiles(out, files('new'));
-    assert.deepEqual(state(), NEW);
+  beforeEach(() => (start = Date.now() + 700)); // Every process is up and waiting by then
+  const texts = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+  it('never mixes the files of runs that start together', async () => {
+    const results = await race(texts);
+    assert.ok(results.includes('ok'), results.join());
+    assert.deepEqual(results.filter((result) => result !== 'ok' && result !== 'BUSY'), []);
+    assert.ok(
+      texts.some((text, index) => results[index] === 'ok' && files(text).get(FIRST) === state()[FIRST]),
+      'the result must come from a run that reported success'
+    );
+    const [winner] = (state()[FIRST] ?? '').split(' ');
+    assert.deepEqual(state(), Object.fromEntries(files(winner ?? '')));
+    assert.deepEqual(fs.readdirSync(root), CLEAN);
+  });
+
+  it('refuses to start while a lock exists, and says how to continue', () => {
+    fs.writeFileSync(`${out}.lock`, String(process.pid));
+    assert.throws(() => publishFiles(out, files('new')), { code: 'BUSY', message: /delete .*subscription\.lock/ });
+    assert.throws(() => recover(out), { code: 'BUSY' });
+    assert.deepEqual(state(), OLD);
+    assert.equal(fs.readFileSync(`${out}.lock`, 'utf8'), String(process.pid), 'the lock must stay');
+  });
+
+  it('lets no competing run take over the lock of a killed run', async () => {
+    fs.writeFileSync(`${out}.lock`, String(deadPid));
+    assert.deepEqual(await race(texts), texts.map(() => 'BUSY'));
+    assert.deepEqual(state(), OLD);
+  });
+
+  it('undoes a killed run once its lock was deleted by hand', () => {
+    assert.throws(() => publishFiles(out, files('new'), failingRename(2, true)), { code: 'RECOVERY_REQUIRED' });
+    assert.throws(() => recover(out), { code: 'BUSY' });
+    unlock();
+    assert.equal(recover(out), true);
+    assert.deepEqual(state(), OLD);
+    assert.deepEqual(fs.readdirSync(root), CLEAN);
+  });
+
+  it('changes nothing when the lock cannot be created', () => {
+    const readOnly = {
+      ...fs,
+      writeFileSync: () => {
+        throw Object.assign(new Error('permission denied'), { code: 'EACCES' });
+      },
+    } as unknown as typeof fs;
+    assert.throws(() => publishFiles(out, files('new'), readOnly), /permission denied/);
+    assert.deepEqual(state(), OLD);
     assert.deepEqual(fs.readdirSync(root), CLEAN);
   });
 });
@@ -146,6 +204,7 @@ describe('publishFiles', () => {
 
     it(`recovers on the next run after a crash at file ${nth}`, () => {
       assert.throws(() => publishFiles(out, files('new'), failingRename(nth, true)), { code: 'RECOVERY_REQUIRED', message: /process killed/ });
+      unlock();
       assert.equal(recover(out), true);
       assert.deepEqual(state(), OLD);
       assert.equal(recover(out), false, 'a second recovery has nothing to do');
@@ -154,6 +213,7 @@ describe('publishFiles', () => {
 
   it('can repeat a recovery that was itself interrupted', () => {
     assert.throws(() => publishFiles(out, files('new'), failingRename(3, true)));
+    unlock();
     let restores = 0;
     const flaky = {
       ...fs,

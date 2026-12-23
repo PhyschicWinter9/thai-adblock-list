@@ -36,44 +36,6 @@ export interface EngineChecks {
 }
 
 /**
- * Rule transformation function type
- */
-export type RuleTransformationFn = (rule: string) => string | null;
-
-/**
- * Rule filter function type
- */
-export type RuleFilterFn = (rule: string) => boolean;
-
-/**
- * Features supported by an adblock extension
- */
-export interface AdblockFeatures {
-  supportsBadFilter: boolean;
-  supportsNetworkFilters: boolean;
-  supportsElementHiding: boolean;
-  supportsCosmeticFiltering: boolean;
-  supportsScriptletInjection: boolean;
-  supportsRedirectDirectives: boolean;
-  supportsRemoveParam: boolean;
-  supportsCSP: boolean;
-  supportsExtendedCSS?: boolean;
-  supportsAppModifier?: boolean;
-  supportsAdvancedModifiers?: boolean;
-}
-
-/**
- * Rule priority mapping
- */
-export interface RulePriority {
-  comments: number;
-  exceptions: number;
-  networkFilters: number;
-  elementHiding: number;
-  other: number;
-}
-
-/**
  * Configuration for a specific adblock extension
  */
 export interface AdblockConfig {
@@ -85,44 +47,6 @@ export interface AdblockConfig {
   description: string;
   /** Additional header content */
   additionalHeader?: string;
-  /** Array of rule transformation functions */
-  ruleTransformations?: RuleTransformationFn[];
-  /** Array of rule filter functions */
-  ruleFilters?: RuleFilterFn[];
-  /** Features supported by this adblock */
-  features: AdblockFeatures;
-  /** Priority for rule ordering */
-  rulePriority: RulePriority;
-}
-
-/**
- * Statistics about processed rules
- */
-export interface RuleStatistics {
-  total: number;
-  elementHiding: number;
-  networkFilters: number;
-  exceptions: number;
-  comments: number;
-}
-
-/**
- * Rule types enum
- */
-export enum RuleType {
-  COMMENT = 'comment',
-  ELEMENT_HIDING = 'element-hiding',
-  NETWORK_FILTER = 'network-filter',
-  OTHER = 'other'
-}
-
-/**
- * Date format patterns
- */
-export enum DateFormat {
-  DDMMYYYY = 'DDMMYYYY',
-  DD_MM_YYYY = 'DD-MM-YYYY',
-  YYYY_MM_DD = 'YYYY-MM-DD'
 }
 
 /**
@@ -154,9 +78,6 @@ export interface ValidationResult {
 export interface GenerationResult {
   fileName: string;
   content: string;
-  rulesProcessed: number;
-  originalRulesCount: number;
-  statistics: RuleStatistics;
 }
 
 /**
